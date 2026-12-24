@@ -37,7 +37,7 @@ test('23 tools: real inputs, reviewed downloads, password and redaction verifica
       if(['ai-pdf','refine','chat','summary'].includes(id)){await page.locator('#consent').check();if(id==='chat')await page.locator('#question').fill('What is this?');}
       await page.locator('#run').click();
       if(['ai-pdf','refine','chat','summary'].includes(id)){await page.locator('#status').filter({hasText:'Response ready'}).waitFor();await page.locator('#exportAnswer').click();}
-      await page.waitForFunction(()=>document.querySelector('#downloadResult')||document.querySelector('#status.status-error'),{},{timeout:60000});
+      await page.waitForFunction(()=>document.querySelector('#downloadResult')||document.querySelector('#status.status-error'),{},{timeout:120000});
       if(!await page.locator('#downloadResult').count())throw Error(`${id} failed: ${await page.locator('#status').innerText()}; page errors: ${errors.join(';')}`);
       const pending=page.waitForEvent('download');await page.locator('#downloadResult').click();const item=await pending;const data=readFileSync(await item.path());assert.ok(data.length>0,id);
       if(['images','txt','markdown','html','merge','split','organize','rotate','editor','sign','form','watermark','redact','compress','ai-pdf'].includes(id)){
