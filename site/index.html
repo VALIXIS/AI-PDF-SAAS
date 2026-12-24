@@ -11,16 +11,19 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/"><img src="/icon.png" alt=""><span>AI PDF Toolkit<small>BY VALIXIS</small></span></a>
-    <nav>
-      <a href="#features">Features</a>
-      <a href="#suite">All 23 Tools</a>
-      <a href="#how">How it works</a>
-      <a href="#privacy">Privacy</a>
-    </nav>
-    <div class="header-actions">
-      <a class="button small" href="/app.html">Open workspace ↗</a>
-      <button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light mode</button>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <div class="header-inner">
+      <a class="brand" href="/"><img src="/icon.png" alt=""><span>AI PDF Toolkit<small>BY VALIXIS</small></span></a>
+      <nav aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#suite">All 23 Tools</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+      <div class="header-actions">
+        <a class="button small" href="/app.html">Open workspace ↗</a>
+        <button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light mode</button>
+      </div>
     </div>
   </header>
 
@@ -48,7 +51,7 @@
           <div><b>Contract_Signed.pdf</b><small>Processed locally · 1.2 MB</small></div>
           <strong>✓</strong>
         </div>
-        <div class="art-main" data-parallax="0.08" data-parallax-mouse="0.3">
+        <div class="art-main" data-parallax="0.08" data-parallax-mouse="0.3" data-parallax-tilt="1">
           <img src="/icon.png" alt="">
           <b>Minimal PDF Studio</b>
           <span>23 tools aligned in one workspace.</span>
@@ -132,15 +135,20 @@
     </section>
   </main>
 
-  <footer>
-    <a class="brand" href="/"><img src="/icon.png" alt=""><span>AI PDF Toolkit<small>BY VALIXIS</small></span></a>
-    <div>
-      <a href="/app.html">Tools</a>
-      <a href="https://play.google.com/store/apps/details?id=com.valixis.aipdf" target="_blank" rel="noopener">Android App</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="https://valixis.tech">VALIXIS</a>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/"><img src="/icon.png" alt=""><span>AI PDF Toolkit<small>BY VALIXIS</small></span></a>
+        <p>Fast, private, client-side PDF &amp; AI studio for web and Android.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/app.html">Web Studio</a>
+        <a href="https://play.google.com/store/apps/details?id=com.valixis.aipdf" target="_blank" rel="noopener">Android App</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="https://valixis.tech" target="_blank" rel="noopener">VALIXIS</a>
+      </div>
+      <small class="footer-copy">© 2026 VALIXIS · Built for private document workflows</small>
     </div>
-    <small>© 2026 VALIXIS</small>
   </footer>
   <script type="module" src="/site.js"></script>
 </body>
