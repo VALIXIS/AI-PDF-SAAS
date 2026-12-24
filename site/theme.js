@@ -1,8 +1,8 @@
 const key = 'aipdf-theme';
 const button = document.querySelector('.theme-toggle');
 function preferred() {
-  try { return localStorage.getItem(key) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
-  catch { return 'light'; }
+  try { return localStorage.getItem(key) || 'dark'; }
+  catch { return 'dark'; }
 }
 function apply(value) {
   document.documentElement.dataset.theme = value;
