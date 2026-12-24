@@ -30,6 +30,10 @@ event.respondWith(caches.match(request,{ignoreVary:true}).then(hit=>hit||fetch(r
 export default defineConfig({
   base: '/',
   plugins: [toolRoutes(), offlineShell()],
+  optimizeDeps: {
+    entries: ['index.html', 'app.html', 'studio/*.js'],
+    exclude: ['@arshad-shah/qpdf-wasm'],
+  },
   worker: { format: 'es' },
   build: { rollupOptions: { input: { home: resolve(import.meta.dirname, 'index.html'), app: resolve(import.meta.dirname, 'app.html'), privacy: resolve(import.meta.dirname, 'privacy.html') } } }
 });
