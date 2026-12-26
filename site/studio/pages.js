@@ -1,10 +1,11 @@
 import { uploader, bindUpload, sourcePassword } from './workspace.js';
-import { sessionFor, Stage, thumbnailBoard, selectionRange } from './document.js';
+import { sessionFor, Stage, thumbnailBoard, selectionRange, highlightStageMatches } from './document.js';
 import { button, field, select, check, esc, bytesLabel } from './ui.js';
 import { job } from './jobs.js';
+import { openImageEditor } from './image-editor.js';
 export async function mount(ws){
   if(ws.id==='merge')return mountMerge(ws);
-  const id=ws.id,session=sessionFor(ws);let items=[],undo=[],boardCleanup,stage;
+  const id=ws.id,session=sessionFor(ws);let items=[],undo=[],boardCleanup,stage,activeQuery='';
   const isBoard=['organize','split','rotate','pdf-image'].includes(id);
   const action={organize:'Save arranged PDF',split:'Export selected pages',rotate:'Save rotated PDF','pdf-image':'Export page images',extract:'Extract text'}[id];
   const titles={organize:'Your page board',split:'Choose the pages you need',rotate:'Find the right orientation','pdf-image':'Turn pages into images',viewer:'A little room to read',extract:'From document to editable text'};
@@ -19,19 +20,42 @@ export async function mount(ws){
   ws.layout(isBoard?'board-workbench':id==='extract'?'extract-workbench':'reading-workbench',body,inspector,action?`<p>Adjust your selection, then review your output.</p><button id="run" data-process class="primary">${action} ↗</button>`:'');
   ws.cleanups.push(()=>boardCleanup?.());
   const snapshot=()=>{undo.push(structuredClone(items));if(undo.length>30)undo.shift();};
-  const draw=async()=>{if(!ws.alive)return;boardCleanup?.();boardCleanup=await thumbnailBoard(ws.el('pageBoard'),session,items,async(type,pos,value)=>{if(type!=='select')snapshot();if(type==='select')items[pos].selected=value;if(type==='move'&&value>=0&&value<items.length){const [item]=items.splice(pos,1);items.splice(value,0,item);}if(type==='rotate')items[pos].rotation=(items[pos].rotation+90)%360;if(type==='remove')items.splice(pos,1);await draw();},{reorder:id==='organize',rotate:['organize','rotate'].includes(id),remove:id==='organize'});ws.el('selectionCount').textContent=`${items.filter(x=>x.selected).length} selected · ${items.length} output pages`;};
+  const inspectPage=async(pos,item)=>{
+    if(!session.pdf)return;
+    let src=item.editedUrl;
+    if(!src){
+      const {canvas}=await session.render(item.index+1,id==='pdf-image'?ws.number('resolution'):1.5,undefined);
+      const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+      canvas.width=canvas.height=0;
+      src=URL.createObjectURL(blob);
+    }
+    openImageEditor({
+      src,
+      title:`Page ${item.index+1}`,
+      angle:item.editedUrl?0:item.rotation,
+      onSave:async blob=>{
+        if(item.editedUrl)URL.revokeObjectURL(item.editedUrl);
+        item.editedBytes=new Uint8Array(await blob.arrayBuffer());
+        item.editedUrl=URL.createObjectURL(blob);
+        ws.cleanups.push(()=>{if(item.editedUrl)URL.revokeObjectURL(item.editedUrl);});
+        await draw();
+        ws.status(`Saved edits for Page ${item.index+1}.`);
+      }
+    });
+  };
+  const draw=async()=>{if(!ws.alive)return;boardCleanup?.();boardCleanup=await thumbnailBoard(ws.el('pageBoard'),session,items,async(type,pos,value)=>{if(type!=='select')snapshot();if(type==='select')items[pos].selected=value;if(type==='move'&&value>=0&&value<items.length){const [item]=items.splice(pos,1);items.splice(value,0,item);}if(type==='rotate')items[pos].rotation=(items[pos].rotation+90)%360;if(type==='remove')items.splice(pos,1);await draw();},{reorder:id==='organize',rotate:['organize','rotate'].includes(id),remove:id==='organize',onInspect:inspectPage});ws.el('selectionCount').textContent=`${items.filter(x=>x.selected).length} selected · ${items.length} output pages`;};
   bindUpload(ws,async files=>{
     const opened=await ws.task('Opening your document…',async signal=>{await session.open(files[0],ws.value('sourcePassword'),signal);return true;});if(!opened||!ws.alive)return;
-    items=Array.from({length:session.count},(_,index)=>({index,rotation:0,selected:true}));undo=[];
+    items=Array.from({length:session.count},(_,index)=>({index,rotation:0,selected:true}));undo=[];activeQuery='';
     ws.el('documentEmpty').hidden=true;ws.el('uploadZone').classList.add('compact');ws.el('sourceInfo').textContent=`${files[0].name} · ${session.count} pages · ${bytesLabel(files[0].size)}`;
-    if(isBoard)await draw();else{stage?.dispose();stage=new Stage(ws.el('documentStage'),session);ws.cleanups.push(()=>stage.dispose());await stage.show(1);}ws.status('Document ready. Make it yours.');
+    if(isBoard)await draw();else{stage?.dispose();stage=new Stage(ws.el('documentStage'),session,{overlay:s=>{if(id==='viewer'&&activeQuery)highlightStageMatches(s,activeQuery);}});ws.cleanups.push(()=>stage.dispose());await stage.show(1);}ws.status('Document ready. Make it yours.');
   });
   ws.on('selectAll','click',()=>{items.forEach(x=>x.selected=true);return draw();});ws.on('selectNone','click',()=>{items.forEach(x=>x.selected=false);return draw();});
   ws.on('applyRange','click',()=>{if(!session.pdf)throw Error('Choose a PDF first.');const indexes=ws.value('range').trim()?selectionRange(ws.value('range'),session.count):items.map(x=>x.index);items.forEach(x=>x.selected=indexes.includes(x.index));return draw();});
   ws.on('rotateSelected','click',()=>{snapshot();items.filter(x=>x.selected).forEach(x=>x.rotation=(x.rotation+90)%360);return draw();});
   ws.on('deleteSelected','click',()=>{snapshot();items=items.filter(x=>!x.selected);return draw();});ws.on('undo','click',()=>{if(undo.length)items=undo.pop();return draw();});
   ws.on('reset','click',()=>{snapshot();items=Array.from({length:session.count||0},(_,index)=>({index,rotation:0,selected:true}));return draw();});
-  ws.on('findText','click',async()=>{const query=ws.value('searchText').trim().toLowerCase();if(!query)throw Error('Enter text to find.');if(!session.pdf)throw Error('Choose a PDF first.');const found=await ws.task('Searching pages…',async(signal,progress)=>{const hits=[];for(let n=1;n<=session.count;n++){signal.throwIfAborted();const text=await session.text(n);const pos=text.toLowerCase().indexOf(query);if(pos>=0)hits.push({page:n,text:text.slice(Math.max(0,pos-35),pos+query.length+65)});progress(n/session.count,`Searching page ${n}`);}return hits;});if(!found)return;ws.el('searchResults').innerHTML=found.length?found.map(hit=>`<button class="search-hit" data-page="${hit.page}"><b>Page ${hit.page}</b><span>${esc(hit.text)}</span></button>`).join(''):'<p>No matching selectable text. Scanned pages need OCR in PDF to Text.</p>';ws.el('searchResults').querySelectorAll('button').forEach(b=>b.onclick=()=>stage.safeShow(+b.dataset.page));ws.status(`${found.length} matching pages.`);});
+  ws.on('findText','click',async()=>{const query=ws.value('searchText').trim().toLowerCase();if(!query)throw Error('Enter text to find.');if(!session.pdf)throw Error('Choose a PDF first.');activeQuery=query;const found=await ws.task('Searching pages…',async(signal,progress)=>{const hits=[];for(let n=1;n<=session.count;n++){signal.throwIfAborted();const text=await session.text(n);const pos=text.toLowerCase().indexOf(query);if(pos>=0)hits.push({page:n,text:text.slice(Math.max(0,pos-35),pos+query.length+65)});progress(n/session.count,`Searching page ${n}`);}return hits;});if(!found)return;ws.el('searchResults').innerHTML=found.length?found.map(hit=>`<button class="search-hit" data-page="${hit.page}"><b>Page ${hit.page}</b><span>${esc(hit.text)}</span></button>`).join(''):'<p>No matching selectable text. Scanned pages need OCR in PDF to Text.</p>';ws.el('searchResults').querySelectorAll('button').forEach(b=>b.onclick=()=>stage.safeShow(+b.dataset.page));if(found.length)await stage.show(found[0].page);else await highlightStageMatches(stage,'');ws.status(`${found.length} matching pages.`);});
   ws.on('copyText','click',async()=>{await navigator.clipboard.writeText(ws.value('extractedText'));ws.status('Text copied.');});
   ws.on('run','click',async()=>{
     if(!session.pdf)throw Error('Choose a PDF first.');
@@ -41,7 +65,7 @@ export async function mount(ws){
       if(id==='split'){const separate=ws.value('splitMode')==='separate';if(separate){name='split-pages.zip';type='application/zip';}return job('split',{bytes:session.bytes,indexes,separate},signal,progress);}
       if(id==='pdf-image'){
         if(!indexes.length)throw Error('Select at least one page.');const single=ws.value('imageOutput')==='single';if(single&&indexes.length!==1)throw Error('Select exactly one page for an individual PNG.');const files=[];
-        for(let i=0;i<indexes.length;i++){signal.throwIfAborted();progress(i/indexes.length,`Rendering image ${i+1} of ${indexes.length}`);const {canvas}=await session.render(indexes[i]+1,ws.number('resolution'));const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));files.push({name:`page-${indexes[i]+1}.png`,data:new Uint8Array(await blob.arrayBuffer())});canvas.width=canvas.height=0;}
+        for(let i=0;i<indexes.length;i++){signal.throwIfAborted();progress(i/indexes.length,`Rendering image ${i+1} of ${indexes.length}`);const item=items.find(x=>x.selected&&x.index===indexes[i]);if(item?.editedBytes){files.push({name:`page-${indexes[i]+1}.png`,data:item.editedBytes});continue;}const {canvas}=await session.render(indexes[i]+1,ws.number('resolution'));const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));files.push({name:`page-${indexes[i]+1}.png`,data:new Uint8Array(await blob.arrayBuffer())});canvas.width=canvas.height=0;}
         if(single){name=files[0].name;type='image/png';return files[0].data;}name='pdf-pages.zip';type='application/zip';return job('zip',{files},signal,progress);
       }
       if(id==='extract'){const selected=ws.value('range').trim()?selectionRange(ws.value('range'),session.count):Array.from({length:session.count},(_,n)=>n);name='extracted.txt';type='text/plain';return session.extract(selected,{ocr:ws.el('ocr').checked,signal,progress});}

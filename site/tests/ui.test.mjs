@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { tools } from '../catalog.js';
 import { server,fixtures,file } from './helpers.mjs';
 test('production routes, responsive layouts, themes and navigation', {timeout:240000},async()=>{
-  const host=await server(4175,false,true);const browser=await chromium.launch();const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));const {pdf}=await fixtures();mkdirSync('qa',{recursive:true});
+  const host=await server(4175,false,true);const browser=await chromium.launch({...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));const {pdf}=await fixtures();mkdirSync('qa',{recursive:true});
   try{
     for(const [id] of tools){const response=await page.goto(`${host.base}/tools/${id}/`);assert.equal(response.status(),200,id);await page.locator('.work-surface').waitFor();assert.ok((await page.title()).includes('AI PDF Toolkit'));}
     await page.goto(`${host.base}/app.html?tool=merge`);await page.waitForURL('**/tools/merge/');await page.locator('.back-link').click();await page.locator('[data-tool="editor"]').click();await page.goBack();await page.locator('.tool-grid').first().waitFor();await page.goForward();await page.locator('.editor-workbench').waitFor();

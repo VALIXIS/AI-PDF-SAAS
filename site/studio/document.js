@@ -61,14 +61,55 @@ export class Stage {
 }
 export function sessionFor(ws){const session=new DocumentSession();ws.cleanups.push(()=>session.dispose());return session;}
 export function selectionRange(text,count){const result=[];for(const part of text.split(',')){const m=part.trim().match(/^(\d+)(?:-(\d+))?$/);if(!m)throw Error('Use page numbers like 1-3,5.');const a=+m[1],b=+(m[2]||m[1]);if(a<1||b<a||b>count)throw Error(`Choose pages from 1 to ${count}.`);for(let n=a;n<=b;n++)if(!result.includes(n-1))result.push(n-1);}return result;}
+export async function highlightStageMatches(stage, query) {
+  stage.paper.querySelector('.pdf-highlight-layer')?.remove();
+  const q = (query || '').trim().toLowerCase();
+  if (!q || !stage.session?.pdf || !stage.viewport) return 0;
+  const page = await stage.session.pdf.getPage(stage.number);
+  const content = await page.getTextContent();
+  const layer = document.createElement('div');
+  layer.className = 'pdf-highlight-layer';
+  let count = 0;
+  for (const item of content.items) {
+    if (!item.str) continue;
+    const lower = item.str.toLowerCase();
+    let idx = lower.indexOf(q);
+    if (idx < 0) continue;
+    const tx = pdfjs.Util.transform(stage.viewport.transform, item.transform);
+    const fontH = Math.max(10, Math.hypot(tx[2], tx[3]) || (item.height || 12) * stage.viewport.scale);
+    const totalW = Math.max(6, (item.width || 0) * stage.viewport.scale);
+    const len = Math.max(1, item.str.length);
+    while (idx >= 0) {
+      const startRatio = idx / len;
+      const matchRatio = q.length / len;
+      const left = tx[4] + totalW * startRatio;
+      const top = tx[5] - fontH * 0.88;
+      const width = Math.max(8, totalW * matchRatio);
+      const mark = document.createElement('mark');
+      mark.className = 'pdf-search-highlight';
+      Object.assign(mark.style, {
+        left: `${(left / stage.viewport.width) * 100}%`,
+        top: `${(top / stage.viewport.height) * 100}%`,
+        width: `${(width / stage.viewport.width) * 100}%`,
+        height: `${((fontH * 1.1) / stage.viewport.height) * 100}%`,
+      });
+      layer.append(mark);
+      count++;
+      idx = lower.indexOf(q, idx + q.length);
+    }
+  }
+  if (count) stage.paper.append(layer);
+  return count;
+}
 export async function thumbnailBoard(root,session,items,onChange,options={}){
-  root.innerHTML='';let dragged;const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);const card=entry.target;session.render(Number(card.dataset.page)+1,.22).then(({canvas})=>{if(card.isConnected){card.querySelector('.thumb-picture').replaceChildren(canvas);canvas.style.transform=`rotate(${Number(card.dataset.rotation)||0}deg)`;}}).catch(()=>{});}}, {rootMargin:'150px'});
+  root.innerHTML='';let dragged;const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);const card=entry.target;const item=items[Number(card.dataset.pos)];if(item?.editedUrl){const img=new Image();img.src=item.editedUrl;img.alt=`Edited page ${item.index+1}`;img.className='edited-thumb';card.querySelector('.thumb-picture').replaceChildren(img);continue;}session.render(Number(card.dataset.page)+1,.22).then(({canvas})=>{if(card.isConnected){card.querySelector('.thumb-picture').replaceChildren(canvas);canvas.style.transform=`rotate(${Number(card.dataset.rotation)||0}deg)`;}}).catch(()=>{});}}, {rootMargin:'150px'});
   for(let pos=0;pos<items.length;pos++){
-    const item=items[pos],card=document.createElement('article');card.className='page-card';card.dataset.page=item.index;card.dataset.rotation=item.rotation||0;card.draggable=!!options.reorder;
-    card.innerHTML=`<label class="page-select"><input type="checkbox" aria-label="Select page ${item.index+1}" ${item.selected?'checked':''}><span>Page ${item.index+1}</span></label><div class="thumb-picture"><span>Loading page…</span></div><div class="page-actions">${options.reorder?'<button data-move="-1" aria-label="Move page earlier">←</button><button data-move="1" aria-label="Move page later">→</button>':''}${options.rotate?'<button data-rotate aria-label="Rotate page clockwise">↻</button>':''}${options.remove?'<button data-remove aria-label="Remove page">×</button>':''}</div><small>${item.rotation?`${item.rotation}° · `:''}Output ${pos+1}</small>`;
+    const item=items[pos],card=document.createElement('article');card.className='page-card';card.dataset.page=item.index;card.dataset.pos=pos;card.dataset.rotation=item.rotation||0;card.draggable=!!options.reorder;
+    card.innerHTML=`<label class="page-select"><input type="checkbox" aria-label="Select page ${item.index+1}" ${item.selected?'checked':''}><span>Page ${item.index+1}${item.editedBytes?' · Edited':''}</span></label><div class="thumb-picture" ${options.onInspect?'role="button" tabindex="0" title="Click to view larger, crop or edit"':''}><span>Loading page…</span></div><div class="page-actions">${options.reorder?'<button data-move="-1" aria-label="Move page earlier">←</button><button data-move="1" aria-label="Move page later">→</button>':''}${options.rotate?'<button data-rotate aria-label="Rotate page clockwise">↻</button>':''}${options.onInspect?'<button data-inspect aria-label="View, crop or edit page">✎</button>':''}${options.remove?'<button data-remove aria-label="Remove page">×</button>':''}</div><small>${item.rotation?`${item.rotation}° · `:''}Output ${pos+1}</small>`;
     card.querySelector('input').onchange=e=>onChange('select',pos,e.target.checked);
     card.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>onChange('move',pos,pos+Number(b.dataset.move)));
     card.querySelector('[data-rotate]')?.addEventListener('click',()=>onChange('rotate',pos));card.querySelector('[data-remove]')?.addEventListener('click',()=>onChange('remove',pos));
+    if(options.onInspect){const tp=card.querySelector('.thumb-picture');tp.onclick=()=>options.onInspect(pos,item);tp.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();options.onInspect(pos,item);}};card.querySelector('[data-inspect]')?.addEventListener('click',()=>options.onInspect(pos,item));}
     card.ondragstart=e=>{if(e.target.closest('button,input')){e.preventDefault();return;}dragged=pos;card.classList.add('drag-source');};card.ondragend=()=>card.classList.remove('drag-source');card.ondragover=e=>e.preventDefault();card.ondrop=e=>{e.preventDefault();if(dragged!==undefined)onChange('move',dragged,pos);};root.append(card);observer.observe(card);
   }return ()=>observer.disconnect();
 }

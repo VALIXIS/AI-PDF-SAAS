@@ -1,4 +1,4 @@
-import { PDFDocument, PDFCheckBox, PDFDropdown, PDFOptionList, PDFRadioGroup, PDFTextField, degrees, rgb, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } from 'pdf-lib';
+import { PDFDocument, PDFCheckBox, PDFDropdown, PDFOptionList, PDFRadioGroup, PDFTextField, PDFName, PDFArray, PDFDict, PDFRawStream, PDFOperator, PDFOperatorNames, decodePDFRawStream, degrees, rgb, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import regularUrl from '@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff?url';
 import boldUrl from '@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff?url';
@@ -58,9 +58,96 @@ export async function processPdf(action, p, progress = () => {}) {
   if(action==='watermark'){
     if(!p.text.trim())throw Error('Enter watermark text.');const f=await font(doc,true);const indexes=pageIndexes(doc,p.indexes);
     const size=Number(p.size),opacity=Number(p.opacity),angle=Number(p.angle);if(!(size>=8&&size<=96&&opacity>=.05&&opacity<=1&&angle>=-90&&angle<=90))throw Error('Check the watermark appearance settings.');
-    for(const i of indexes){const page=doc.getPage(i),{width,height}=page.getSize();const tw=f.widthOfTextAtSize(p.text,size);const a=angle*Math.PI/180;const x=width*p.x-(tw*Math.cos(a)-size*Math.sin(a))/2,y=height*p.y-(tw*Math.sin(a)+size*Math.cos(a))/2;page.drawText(p.text,{x,y,size,font:f,color:color(p.color),opacity,rotate:degrees(angle)});}return doc.save();
+    for(const i of indexes){const page=doc.getPage(i),{width,height}=page.getSize();const tw=f.widthOfTextAtSize(p.text,size);const a=angle*Math.PI/180;const x=width*p.x-(tw*Math.cos(a)-size*Math.sin(a))/2,y=height*p.y-(tw*Math.sin(a)+size*Math.cos(a))/2;page.pushOperators(PDFOperator.of(PDFOperatorNames.BeginMarkedContent,[PDFName.of('Watermark')]));page.drawText(p.text,{x,y,size,font:f,color:color(p.color),opacity,rotate:degrees(angle)});page.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent));}return doc.save();
+  }
+  if(action==='removeWatermark'){
+    const indexes=pageIndexes(doc,p.indexes);const needle=(p.text||'').trim().toLowerCase();
+    for(const i of indexes){
+      const page=doc.getPage(i);
+      const annots=page.node.lookupMaybe(PDFName.of('Annots'),PDFArray);
+      if(annots){for(let k=annots.size()-1;k>=0;k--){const a=annots.lookupMaybe(k,PDFDict);if(!a)continue;const sub=a.get(PDFName.of('Subtype'))?.toString();const nm=(a.get(PDFName.of('NM'))?.toString()||'').toLowerCase();const c=(a.get(PDFName.of('Contents'))?.toString()||'').toLowerCase();if(sub==='/Watermark'||sub==='/Stamp'||nm.includes('watermark')||(needle&&c.includes(needle)))annots.remove(k);}}
+      const gsNames=new Set();const res=page.node.Resources();const gsDict=res?.lookupMaybe(PDFName.of('ExtGState'),PDFDict);
+      if(gsDict){for(const [k,v] of gsDict.entries()){const d=doc.context.lookupMaybe(v,PDFDict);const ca=d?.get(PDFName.of('ca'))?.asNumber?.();const CA=d?.get(PDFName.of('CA'))?.asNumber?.();if((ca!==undefined&&ca<0.99)||(CA!==undefined&&CA<0.99))gsNames.add(k.toString());}}
+      stripPageContent(doc,page,src=>{
+        let out=src.replace(/\/Watermark\s+BMC[\s\S]*?EMC/g,'').replace(/\/Artifact\s*<<[\s\S]*?\/Subtype\s*\/Watermark[\s\S]*?>>\s*BDC[\s\S]*?EMC/g,'');
+        if(needle){
+          out=out.replace(/q\b[\s\S]*?\bQ/g,block=>{
+            const text=extractStreamText(block).toLowerCase();
+            return text.includes(needle)?'':block;
+          });
+        }else if(gsNames.size){
+          out=out.replace(/q\b[\s\S]*?\bQ/g,block=>{
+            for(const name of gsNames)if(block.includes(`${name} gs`)&&block.includes('BT')&&block.includes('ET'))return '';
+            return block;
+          });
+        }
+        return out;
+      });
+    }
+    return doc.save();
+  }
+  if(action==='pageNumbers'){
+    const indexes=pageIndexes(doc,p.indexes);const total=doc.getPageCount();
+    if(p.mode==='remove'){
+      const zone=p.removeZone||'both';
+      for(const i of indexes){
+        const page=doc.getPage(i),{height}=page.getSize();
+        stripPageContent(doc,page,src=>{
+          let out=src.replace(/\/Pagination\s+BMC[\s\S]*?EMC/g,'');
+          out=out.replace(/BT[\s\S]*?ET/g,block=>{
+            const txt=extractStreamText(block).trim();
+            if(!/^(?:page\s*)?\d+(?:\s*(?:of|\/)\s*\d+)?$/i.test(txt))return block;
+            const yMatch=block.match(/([\d.-]+)\s+([\d.-]+)\s+Td\b/)||block.match(/[\d.-]+\s+[\d.-]+\s+[\d.-]+\s+[\d.-]+\s+([\d.-]+)\s+([\d.-]+)\s+Tm\b/);
+            if(!yMatch)return block;
+            const y=Number(yMatch[2]);
+            const inTop=y>height*0.85,inBottom=y<height*0.15;
+            if((zone==='top'&&inTop)||(zone==='bottom'&&inBottom)||(zone==='both'&&(inTop||inBottom)))return '';
+            return block;
+          });
+          return out;
+        });
+      }
+      return doc.save();
+    }
+    const f=await font(doc);const size=Math.max(6,Math.min(48,Number(p.size)||11));const start=Math.max(1,Number(p.start)||1);const pos=p.position||'bottom-center';const fmt=p.format||'number';const c=color(p.color);
+    for(let idx=0;idx<indexes.length;idx++){
+      const i=indexes[idx],page=doc.getPage(i),{width,height}=page.getSize();
+      const num=start+idx;
+      const label=fmt==='page'?`Page ${num}`:fmt==='slash'?`${num} / ${total}`:fmt==='page-of'?`Page ${num} of ${total}`:String(num);
+      const tw=f.widthOfTextAtSize(label,size);const margin=36;
+      const x=pos.endsWith('left')?margin:pos.endsWith('right')?width-margin-tw:(width-tw)/2;
+      const y=pos.startsWith('top')?height-margin:margin-size*0.3;
+      page.pushOperators(PDFOperator.of(PDFOperatorNames.BeginMarkedContent,[PDFName.of('Pagination')]));
+      page.drawText(label,{x,y,size,font:f,color:c});
+      page.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent));
+    }
+    return doc.save();
   }
   throw Error('Unknown document action.');
+}
+function extractStreamText(block){
+  let out='';
+  for(const m of block.matchAll(/\(([^()]*(?:\\.[^()]*)*)\)\s*Tj/g))out+=m[1].replace(/\\(.)/g,'$1')+' ';
+  for(const m of block.matchAll(/\[([\s\S]*?)\]\s*TJ/g))for(const s of m[1].matchAll(/\(([^()]*(?:\\.[^()]*)*)\)/g))out+=s[1].replace(/\\(.)/g,'$1');
+  return out;
+}
+function stripPageContent(doc,page,transform){
+  const contents=page.node.get(PDFName.of('Contents'));
+  if(!contents)return;
+  const refs=contents instanceof PDFArray?contents.asArray():[contents];
+  const chunks=[];
+  for(const ref of refs){
+    const stream=doc.context.lookupMaybe(ref,PDFRawStream);
+    if(!stream)continue;
+    const bytes=decodePDFRawStream(stream).decode();
+    chunks.push(Array.from(bytes,b=>String.fromCharCode(b)).join(''));
+  }
+  if(!chunks.length)return;
+  const updated=transform(chunks.join('\n'));
+  const newBytes=Uint8Array.from(updated,ch=>ch.charCodeAt(0)&0xff);
+  const newStream=doc.context.flateStream(newBytes);
+  const newRef=doc.context.register(newStream);
+  page.node.set(PDFName.of('Contents'),newRef);
 }
 async function writeDocument(p, progress) {
   const doc=await PDFDocument.create(),regular=await font(doc),bold=await font(doc,true);const [width,height]=dimensions(p);const margin=Number(p.margin??36),base=Number(p.fontSize??12),leading=Number(p.leading??1.5);

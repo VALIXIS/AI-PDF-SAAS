@@ -11,3 +11,21 @@ export const bytesLabel = size => size < 1024 * 1024 ? `${(size / 1024).toFixed(
 export function download(data, filename, type) { const url = URL.createObjectURL(new Blob([data], {type})); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000); }
 export function paperControls() { return select('paper', 'Paper size', [['a4','A4'],['letter','US Letter']]) + select('orientation', 'Orientation', [['portrait','Portrait'],['landscape','Landscape']]) + field('margin', 'Margins (pt)', 36, 'number', 'min="0" max="100"'); }
 export function getPaper(ws) { return {paper: ws.value('paper'), orientation: ws.value('orientation'), margin: ws.number('margin')}; }
+export function showPopup(message, title = 'Selection required') {
+  document.querySelector('#studioAlertModal')?.remove();
+  const backdrop = document.createElement('div');
+  backdrop.id = 'studioAlertModal';
+  backdrop.className = 'studio-modal-backdrop';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-labelledby', 'studioAlertTitle');
+  backdrop.innerHTML = `<div class="studio-modal studio-alert-modal"><div class="studio-modal-head"><h2 id="studioAlertTitle">${esc(title)}</h2><button type="button" class="quiet modal-close" aria-label="Close">×</button></div><p class="studio-alert-body">${esc(message)}</p><div class="studio-modal-foot"><button type="button" class="primary modal-ok">OK</button></div></div>`;
+  const close = () => { backdrop.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  backdrop.onclick = e => { if (e.target === backdrop) close(); };
+  backdrop.querySelector('.modal-close').onclick = close;
+  backdrop.querySelector('.modal-ok').onclick = close;
+  document.addEventListener('keydown', onKey);
+  document.body.append(backdrop);
+  backdrop.querySelector('.modal-ok').focus();
+}
