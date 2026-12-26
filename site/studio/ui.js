@@ -14,7 +14,7 @@ export function getPaper(ws) { return {paper: ws.value('paper'), orientation: ws
 export const SWATCH_COLORS = [['#15233d','Navy'],['#000000','Black'],['#e03131','Red'],['#2563eb','Blue'],['#10b981','Green'],['#d97706','Amber'],['#7c3aed','Purple'],['#db2777','Pink'],['#475569','Slate'],['#ffffff','White']];
 export function colorField(id, label, value = '#15233d', extraAttr = '') {
   const found = SWATCH_COLORS.find(([c]) => c.toLowerCase() === String(value).toLowerCase());
-  const text = found ? `${found[1]} (${found[0]})` : value;
+  const text = found ? found[1] : 'Custom';
   return `<div class="field"><span>${esc(label)}</span><div class="color-dropdown" data-color-dropdown><button type="button" class="secondary color-trigger" id="${id}Trigger" aria-expanded="false"><span class="color-swatch-dot" style="background:${esc(value)}"></span><span class="color-label">${esc(text)}</span><span aria-hidden="true">▾</span></button><div class="color-menu" id="${id}Menu" hidden><div class="color-grid">${SWATCH_COLORS.map(([hex, name]) => `<button type="button" class="color-swatch-btn" data-swatch="${hex}" title="${name}" aria-label="${name}" style="background:${hex}"></button>`).join('')}</div><label class="color-custom-row"><span>Custom</span><input id="${id}" type="color" value="${esc(value)}" ${extraAttr}></label></div></div></div>`;
 }
 export function syncColorDropdown(input) {
@@ -23,7 +23,7 @@ export function syncColorDropdown(input) {
   const hex = input.value;
   const found = SWATCH_COLORS.find(([c]) => c.toLowerCase() === String(hex).toLowerCase());
   wrap.querySelector('.color-swatch-dot').style.background = hex;
-  wrap.querySelector('.color-label').textContent = found ? `${found[1]} (${found[0]})` : hex;
+  wrap.querySelector('.color-label').textContent = found ? found[1] : 'Custom';
 }
 export function bindColorPickers(root) {
   const drops = [...root.querySelectorAll('[data-color-dropdown]')];
