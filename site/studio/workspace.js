@@ -1,4 +1,4 @@
-import { esc, symbol, emptyArt, field, bytesLabel, download, storage, showPopup } from './ui.js';
+import { esc, symbol, emptyArt, field, bytesLabel, download, storage, showPopup, bindColorPickers } from './ui.js';
 export class Workspace {
   constructor(root, tool) {
     this.root = root; this.tool = tool; this.id = tool[0]; this.cleanups = []; this.alive = true; this.serial = 0;
@@ -8,7 +8,7 @@ export class Workspace {
   el(id) { return this.root.querySelector(`#${id}`); }
   value(id) { return this.el(id)?.value ?? ''; }
   number(id) { return Number(this.value(id)); }
-  layout(kind, main, aside = '', footer = '') { this.el('toolContent').innerHTML = `<div class="tool-workbench ${kind}"><section class="work-surface">${main}</section>${aside ? `<aside class="inspector">${aside}</aside>` : ''}</div>${footer ? `<div class="action-bar">${footer}</div>` : ''}`; }
+  layout(kind, main, aside = '', footer = '') { this.el('toolContent').innerHTML = `<div class="tool-workbench ${kind}"><section class="work-surface">${main}</section>${aside ? `<aside class="inspector">${aside}</aside>` : ''}</div>${footer ? `<div class="action-bar">${footer}</div>` : ''}`; const unbindColors = bindColorPickers(this.el('toolContent')); if (unbindColors) this.cleanups.push(unbindColors); }
   status(text, error = false) { if (!this.alive) return; this.el('status').textContent = text; this.el('status').classList.toggle('status-error', error); if (error && text) showPopup(text, 'Action needed'); }
   on(id, event, fn) { this.el(id)?.addEventListener(event, (...args) => { try { Promise.resolve(fn(...args)).catch(e => this.status(e.message, true)); } catch (e) { this.status(e.message, true); } }); }
   progress(value, text) { if (!this.alive) return; if (text) this.status(text); const p = this.el('operationProgress'); p.hidden = false; if (Number.isFinite(value)) { p.max = 1; p.value = value; } else p.removeAttribute('value'); }

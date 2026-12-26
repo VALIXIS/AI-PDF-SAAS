@@ -11,6 +11,57 @@ export const bytesLabel = size => size < 1024 * 1024 ? `${(size / 1024).toFixed(
 export function download(data, filename, type) { const url = URL.createObjectURL(new Blob([data], {type})); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000); }
 export function paperControls() { return select('paper', 'Paper size', [['a4','A4'],['letter','US Letter']]) + select('orientation', 'Orientation', [['portrait','Portrait'],['landscape','Landscape']]) + field('margin', 'Margins (pt)', 36, 'number', 'min="0" max="100"'); }
 export function getPaper(ws) { return {paper: ws.value('paper'), orientation: ws.value('orientation'), margin: ws.number('margin')}; }
+export const SWATCH_COLORS = [['#15233d','Navy'],['#000000','Black'],['#e03131','Red'],['#2563eb','Blue'],['#10b981','Green'],['#d97706','Amber'],['#7c3aed','Purple'],['#db2777','Pink'],['#475569','Slate'],['#ffffff','White']];
+export function colorField(id, label, value = '#15233d', extraAttr = '') {
+  const found = SWATCH_COLORS.find(([c]) => c.toLowerCase() === String(value).toLowerCase());
+  const text = found ? `${found[1]} (${found[0]})` : value;
+  return `<div class="field"><span>${esc(label)}</span><div class="color-dropdown" data-color-dropdown><button type="button" class="secondary color-trigger" id="${id}Trigger" aria-expanded="false"><span class="color-swatch-dot" style="background:${esc(value)}"></span><span class="color-label">${esc(text)}</span><span aria-hidden="true">▾</span></button><div class="color-menu" id="${id}Menu" hidden><div class="color-grid">${SWATCH_COLORS.map(([hex, name]) => `<button type="button" class="color-swatch-btn" data-swatch="${hex}" title="${name}" aria-label="${name}" style="background:${hex}"></button>`).join('')}</div><label class="color-custom-row"><span>Custom</span><input id="${id}" type="color" value="${esc(value)}" ${extraAttr}></label></div></div></div>`;
+}
+export function syncColorDropdown(input) {
+  const wrap = input?.closest('[data-color-dropdown]');
+  if (!wrap) return;
+  const hex = input.value;
+  const found = SWATCH_COLORS.find(([c]) => c.toLowerCase() === String(hex).toLowerCase());
+  wrap.querySelector('.color-swatch-dot').style.background = hex;
+  wrap.querySelector('.color-label').textContent = found ? `${found[1]} (${found[0]})` : hex;
+}
+export function bindColorPickers(root) {
+  const drops = [...root.querySelectorAll('[data-color-dropdown]')];
+  if (!drops.length) return () => {};
+  for (const wrap of drops) {
+    const trigger = wrap.querySelector('.color-trigger');
+    const menu = wrap.querySelector('.color-menu');
+    const input = wrap.querySelector('input[type="color"]');
+    trigger.onclick = e => {
+      e.stopPropagation();
+      const open = menu.hidden;
+      drops.forEach(d => { d.querySelector('.color-menu').hidden = true; d.querySelector('.color-trigger').setAttribute('aria-expanded', 'false'); });
+      menu.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+    };
+    menu.querySelectorAll('.color-swatch-btn').forEach(btn => {
+      btn.onclick = () => {
+        input.value = btn.dataset.swatch;
+        syncColorDropdown(input);
+        menu.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+    });
+    input.addEventListener('input', () => syncColorDropdown(input));
+  }
+  const onDocClick = e => {
+    for (const wrap of drops) {
+      if (!wrap.contains(e.target)) {
+        wrap.querySelector('.color-menu').hidden = true;
+        wrap.querySelector('.color-trigger').setAttribute('aria-expanded', 'false');
+      }
+    }
+  };
+  document.addEventListener('click', onDocClick);
+  return () => document.removeEventListener('click', onDocClick);
+}
 export function showPopup(message, title = 'Selection required') {
   document.querySelector('#studioAlertModal')?.remove();
   const backdrop = document.createElement('div');
