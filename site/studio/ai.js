@@ -2,7 +2,8 @@ import { uploader,bindUpload,sourcePassword } from './workspace.js';
 import { sessionFor,Stage } from './document.js';
 import { button,field,select,check,esc,paperControls,getPaper } from './ui.js';
 import { job } from './jobs.js';
-const aiUrl=import.meta.env.VITE_AI_URL;
+const aiUrl=import.meta.env.VITE_AI_URL||'https://nqmyccksjakwycyedgaj.supabase.co/functions/v1/ai-pdf-proxy';
+const aiKey=import.meta.env.VITE_AI_KEY||'sb_publishable_uyfCmoI02feYRTFAvWLKPQ_4R7U-HpF';
 export async function mount(ws){
   const id=ws.id,documentTool=['chat','summary'].includes(id),session=documentTool?sessionFor(ws):null;let stage,answer='',conversation=[];
   const consent=`<div class="ai-disclosure"><h3>Before you use AI</h3><p>Only your entered or extracted text is sent to the AI provider. PDF files remain here. Under Gemini’s free-tier terms, submitted text may be used to improve services. Avoid private or confidential information.</p><a href="/privacy.html">Read the data policy</a>${check('consent','I agree to send this text to AI')}</div>${!aiUrl?'<div class="service-notice" role="status"><b>AI is not connected yet</b><p>The document tools work locally. AI requests become available when the service is connected.</p></div>':''}`;
@@ -37,7 +38,7 @@ export async function mount(ws){
       if(!question.trim())throw Error('Enter a question.');if(question.length>1000)throw Error('Keep the question below 1,000 characters.');
       if(id==='chat'&&conversation.length){const history=conversation.slice(-2).map(m=>`Previous question: ${m.q}\nPrevious answer: ${m.a}`).join('\n');if(text.length+history.length+20<=30000)text+=`\nConversation context:\n${history}`;}
       progress(null,'Waiting for AI…');const timeout=new AbortController();const stop=()=>timeout.abort();signal.addEventListener('abort',stop,{once:true});const timer=setTimeout(()=>timeout.abort(),30000);
-      try{const r=await fetch(aiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,question}),signal:timeout.signal});if(!r.ok)throw Error(r.status===429?'Daily AI allowance reached. Try again tomorrow.':'AI is temporarily unavailable. Your input is preserved; try again later.');const data=await r.json();if(typeof data.text!=='string'||!data.text.trim())throw Error('AI returned no usable text. Please retry.');return data.text;}catch(e){if(timeout.signal.aborted&&!signal.aborted)throw Error('AI timed out. Your input is preserved. Please retry.');throw e;}finally{clearTimeout(timer);signal.removeEventListener('abort',stop);}
+      try{const headers={'Content-Type':'application/json'};if(aiUrl.includes('.supabase.co'))headers.apikey=aiKey;const r=await fetch(aiUrl,{method:'POST',headers,body:JSON.stringify({text,question}),signal:timeout.signal});if(!r.ok)throw Error(r.status===429?'Daily AI allowance reached. Try again tomorrow.':'AI is temporarily unavailable. Your input is preserved; try again later.');const data=await r.json();if(typeof data.text!=='string'||!data.text.trim())throw Error('AI returned no usable text. Please retry.');return data.text;}catch(e){if(timeout.signal.aborted&&!signal.aborted)throw Error('AI timed out. Your input is preserved. Please retry.');throw e;}finally{clearTimeout(timer);signal.removeEventListener('abort',stop);}
     });
     if(response===undefined)return;answer=response;
     if(id==='chat'){conversation.push({q:ws.value('question'),a:response});ws.el('conversation').innerHTML=conversation.map(m=>`<article class="message user"><small>You</small><p>${esc(m.q)}</p></article><article class="message assistant"><small>AI assistant</small><p>${esc(m.a)}</p></article>`).join('');ws.el('question').value='';}
