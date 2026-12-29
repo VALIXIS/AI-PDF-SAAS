@@ -14,13 +14,13 @@ export class Workspace {
   progress(value, text) { if (!this.alive) return; if (text) this.status(text); const p = this.el('operationProgress'); p.hidden = false; if (Number.isFinite(value)) { p.max = 1; p.value = value; } else p.removeAttribute('value'); }
   async task(label, fn) {
     this.cancel(); const serial = ++this.serial; const controller = this.controller = new AbortController(); this.busy = true;
-    this.el('cancelOperation').hidden = false; this.el('result').hidden = true; this.progress(null, label);
+    this.el('cancelOperation').hidden = false; this.el('result').hidden = true; this.el('cancelOperation').parentElement?.classList.add('busy'); this.progress(null, label);
     this.root.querySelectorAll('[data-process]').forEach(b => b.disabled = true);
     try { const result = await fn(controller.signal, (value, text) => { if (serial === this.serial) this.progress(value, text); }); if (!this.alive || serial !== this.serial) return; return result; }
     catch (e) { if (this.alive && serial === this.serial && e.name !== 'AbortError') this.status(e.message || 'Unable to process this document. Try a different file.', true); }
-    finally { if (this.alive && serial === this.serial) { this.busy = false; this.el('operationProgress').hidden = true; this.el('cancelOperation').hidden = true; this.root.querySelectorAll('[data-process]').forEach(b => b.disabled = false); } }
+    finally { if (this.alive && serial === this.serial) { this.busy = false; this.el('operationProgress').hidden = true; this.el('cancelOperation').hidden = true; this.el('cancelOperation').parentElement?.classList.remove('busy'); this.root.querySelectorAll('[data-process]').forEach(b => b.disabled = false); } }
   }
-  cancel() { this.controller?.abort(); this.serial++; if (this.alive && this.busy) { this.busy = false; this.el('operationProgress').hidden = true; this.el('cancelOperation').hidden = true; this.root.querySelectorAll('[data-process]').forEach(b => b.disabled = false); this.status('Cancelled. Your inputs are still available.'); } }
+  cancel() { this.controller?.abort(); this.serial++; if (this.alive && this.busy) { this.busy = false; this.el('operationProgress').hidden = true; this.el('cancelOperation').hidden = true; this.el('cancelOperation').parentElement?.classList.remove('busy'); this.root.querySelectorAll('[data-process]').forEach(b => b.disabled = false); this.status('Cancelled. Your inputs are still available.'); } }
   result(data, name, type = 'application/pdf', note = '') {
     if (!this.alive) return; const panel = this.el('result'); panel.hidden = false;
     panel.innerHTML = `<div class="result-heading"><span class="success-mark">✓</span><div><h2>Your file is ready</h2><p>${esc(note || 'Review the result, then save it to your device.')} · ${bytesLabel(data.byteLength ?? new Blob([data]).size)}</p></div></div><div class="result-actions">${field('outputName','Filename',name)}<button id="downloadResult" class="primary">Download ${type === 'application/pdf' ? 'PDF' : type === 'application/zip' ? 'ZIP' : 'file'} ↓</button>${type === 'application/pdf' ? '<button id="reviewResult" class="secondary">Review PDF</button>' : ''}<button id="startAgain" class="quiet">Start again</button></div><div id="resultPreview"></div>`;

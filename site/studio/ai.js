@@ -81,16 +81,16 @@ export async function mount(ws){
   const consent=`<div class="ai-disclosure"><h3>Before you use AI</h3><p>Only your entered or extracted text is sent to the AI provider. PDF files remain on this device. Avoid private or confidential information.</p><a href="/privacy.html" target="_blank" rel="noopener">Read the data policy</a>${check('consent','I agree to send this text to AI')}</div>${!aiUrl?'<div class="service-notice" role="status"><b>AI is not connected yet</b><p>The document tools work locally. AI requests become available when the service is connected.</p></div>':''}`;
   let main,aside,action;
   if(id==='chat'){
-    main='<div class="conversation-layout"><section class="document-pane"><div class="surface-heading"><h2>Your document</h2></div><div id="documentStage"></div></section><section class="chat-pane ai-chat-shell"><div class="surface-heading"><h2>Ask your document</h2><button id="clearChat" class="quiet">Clear conversation</button></div><div id="conversation" class="conversation" aria-live="polite"><div class="chat-welcome"><span>✦</span><h3>A second pair of eyes.</h3><p>Upload a PDF and ask about facts, definitions or action items.</p></div></div><div class="prompt-chips"><button type="button" data-prompt="What are the key facts?">Key facts</button><button type="button" data-prompt="What actions are required?">Action items</button><button type="button" data-prompt="Summarize this document in 5 bullet points.">Quick summary</button></div><div class="ai-composer"><label class="ai-composer-label" for="question"><span>✦</span> Enter your question</label><textarea id="question" rows="2" placeholder="Ask anything about your PDF… (Ctrl+Enter to send)"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint">Ctrl+Enter to send</span><button type="button" data-trigger-run class="composer-send">Ask AI ↗</button></div></div></section></div>';
+    main='<div class="conversation-layout"><section class="document-pane"><div class="surface-heading"><h2>Your document</h2></div><div id="documentStage"></div></section><section class="chat-pane ai-chat-shell"><div class="surface-heading"><h2>Ask your document</h2><button id="clearChat" class="quiet">Clear conversation</button></div><div id="conversation" class="conversation" aria-live="polite"><div class="chat-welcome"><span>✦</span><h3>A second pair of eyes.</h3><p>Upload a PDF and ask about facts, definitions or action items.</p></div></div><div class="prompt-chips"><button type="button" data-prompt="What are the key facts?">Key facts</button><button type="button" data-prompt="What actions are required?">Action items</button><button type="button" data-prompt="Summarize this document in 5 bullet points.">Quick summary</button></div><div class="ai-composer"><label class="ai-composer-label" for="question"><span>✦</span> Enter your question</label><textarea id="question" rows="2" placeholder="Ask anything about your PDF… (Ctrl+Enter to send)"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint" id="composerHint">Ctrl+Enter to send</span><button type="button" data-trigger-run data-process class="composer-send">Ask AI ↗</button></div></div></section></div>';
     aside='<h2>Choose your PDF</h2>'+sourcePassword()+uploader(ws)+consent;action='Ask question';
   }else if(id==='summary'){
-    main='<div class="briefing-layout ai-chat-shell"><div class="surface-heading"><h2>Your document briefing</h2><span class="subtle-tag">SUMMARY</span></div><div id="brief" class="brief-sheet"><h3>The essentials, in one place.</h3><p>Choose a focus and generate a brief. Review important details against the original.</p></div><div class="ai-composer"><label class="ai-composer-label" for="question"><span>✦</span> Additional focus (optional)</label><textarea id="question" rows="2" placeholder="e.g. Highlight payment terms, risks, or deadlines…"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint">Uses the selected brief type</span><button type="button" data-trigger-run class="composer-send">Generate brief ↗</button></div></div><details class="original-preview"><summary>View original PDF</summary><div id="documentStage"></div></details></div>';
+    main='<div class="briefing-layout ai-chat-shell"><div class="surface-heading"><h2>Your document briefing</h2><span class="subtle-tag">SUMMARY</span></div><div id="brief" class="brief-sheet"><h3>The essentials, in one place.</h3><p>Choose a focus and generate a brief. Review important details against the original.</p></div><div class="ai-composer"><label class="ai-composer-label" for="question"><span>✦</span> Additional focus (optional)</label><textarea id="question" rows="2" placeholder="e.g. Highlight payment terms, risks, or deadlines…"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint" id="composerHint">Uses the selected brief type</span><button type="button" data-trigger-run data-process class="composer-send">Generate brief ↗</button></div></div><details class="original-preview"><summary>View original PDF</summary><div id="documentStage"></div></details></div>';
     aside='<h2>Document & focus</h2>'+sourcePassword()+uploader(ws)+select('summaryFocus','Brief type',[['overview','Overview and key points'],['actions','Action items and responsibilities'],['dates','Dates and deadlines']])+consent;action='Generate brief';
   }else if(id==='refine'){
-    main='<div class="comparison-layout"><section class="ai-chat-shell"><div class="surface-heading"><h2>Your original</h2><span class="subtle-tag">SOURCE</span></div><div class="ai-composer ai-composer-tall"><label class="ai-composer-label" for="source"><span>✦</span> Paste or write text to refine</label><textarea id="source" class="draft-editor" aria-label="Original text" placeholder="Paste your draft here…"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint">Refines using selected tone</span><button type="button" data-trigger-run class="composer-send">Refine ↗</button></div></div></section><section><div class="surface-heading"><h2>Refined draft</h2><button id="acceptDraft" class="quiet">Use as original</button></div><textarea id="aiDraft" class="draft-editor" aria-label="Refined draft" placeholder="Your revised draft will appear here…"></textarea><div id="changePreview" class="change-preview"></div></section></div>';
+    main='<div class="comparison-layout"><section class="ai-chat-shell"><div class="surface-heading"><h2>Your original</h2><span class="subtle-tag">SOURCE</span></div><div class="ai-composer ai-composer-tall"><label class="ai-composer-label" for="source"><span>✦</span> Paste or write text to refine</label><textarea id="source" class="draft-editor" aria-label="Original text" placeholder="Paste your draft here…"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint" id="composerHint">Refines using selected tone</span><button type="button" data-trigger-run data-process class="composer-send">Refine ↗</button></div></div></section><section><div class="surface-heading"><h2>Refined draft</h2><button id="acceptDraft" class="quiet">Use as original</button></div><textarea id="aiDraft" class="draft-editor" aria-label="Refined draft" placeholder="Your revised draft will appear here…"></textarea><div id="changePreview" class="change-preview"></div></section></div>';
     aside='<h2>Writing direction</h2>'+select('tone','Tone',['Professional','Clear and simple','Concise','Friendly'])+button('resetDraft','Reset revision','quiet')+consent;action='Refine draft';
   }else{
-    main='<div class="ai-writing-layout"><section class="prompt-composer ai-chat-shell"><div class="surface-heading"><h2>What are we writing?</h2><span class="subtle-tag">AI COMPOSER</span></div><div class="prompt-chips"><button type="button" data-source="Create a clear project brief with goals, milestones and next steps.">Project brief</button><button type="button" data-source="Turn these notes into an organized study guide:">Study guide</button><button type="button" data-source="Write a concise executive memo covering context, key points and recommendations.">Executive memo</button></div><div class="ai-composer"><label class="ai-composer-label" for="source"><span>✦</span> Describe your document or paste notes</label><textarea id="source" rows="4" placeholder="Create a project brief from these notes…"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint">Ctrl+Enter to generate</span><button type="button" data-trigger-run class="composer-send">Generate ↗</button></div></div></section><section class="generated-draft"><div class="surface-heading"><h2>Your editable draft</h2><span class="subtle-tag">REVIEW BEFORE EXPORT</span></div><textarea id="aiDraft" class="draft-editor" aria-label="Generated draft" placeholder="Your generated draft will appear here. You can edit it before export."></textarea><div id="draftPreview"></div></section></div>';
+    main='<div class="ai-writing-layout"><section class="prompt-composer ai-chat-shell"><div class="surface-heading"><h2>What are we writing?</h2><span class="subtle-tag">AI COMPOSER</span></div><div class="prompt-chips"><button type="button" data-source="Create a clear project brief with goals, milestones and next steps.">Project brief</button><button type="button" data-source="Turn these notes into an organized study guide:">Study guide</button><button type="button" data-source="Write a concise executive memo covering context, key points and recommendations.">Executive memo</button></div><div class="ai-composer"><label class="ai-composer-label" for="source"><span>✦</span> Describe your document or paste notes</label><textarea id="source" rows="4" placeholder="Create a project brief from these notes…"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint" id="composerHint">Ctrl+Enter to generate</span><button type="button" data-trigger-run data-process class="composer-send">Generate ↗</button></div></div></section><section class="generated-draft"><div class="surface-heading"><h2>Your editable draft</h2><span class="subtle-tag">REVIEW BEFORE EXPORT</span></div><textarea id="aiDraft" class="draft-editor" aria-label="Generated draft" placeholder="Your generated draft will appear here. You can edit it before export."></textarea><div id="draftPreview"></div></section></div>';
     aside='<h2>Document setup</h2>'+field('title','Document title','AI document')+paperControls()+consent;action='Generate draft';
   }
   ws.layout(`ai-workbench ${id}-workbench`,main,aside,`<p>${documentTool?'Only extracted text is shared after your consent.':'You decide when your text is shared.'}</p><button id="run" data-process class="primary" ${!aiUrl?'disabled':''}>${action} ✦</button><button id="copyAnswer" class="secondary">Copy result</button><button id="exportAnswer" class="secondary">${id==='ai-pdf'?'Export draft as PDF':'Export text'}</button>`);
@@ -143,48 +143,81 @@ export async function mount(ws){
     const currentQuestion=id==='chat'?ws.value('question').trim():'';
     const currentSource=documentTool?'':ws.value('source');
     let wasTruncated=false;
+    const inlineBtn=ws.root.querySelector('.composer-send');
+    const hintEl=ws.el('composerHint');
+    const origBtn=inlineBtn?.textContent||'';
+    const origHint=hintEl?.textContent||'';
+    const prevBrief=id==='summary'?ws.el('brief').innerHTML:'';
+    const setBusyUi=busy=>{
+      if(inlineBtn)inlineBtn.textContent=busy?'Thinking…':origBtn;
+      if(hintEl)hintEl.textContent=busy?'Waiting for AI…':origHint;
+    };
+    const renderConversation=(pendingQ='')=>{
+      const conv=ws.el('conversation');
+      if(!conv)return;
+      const html=conversation.map(m=>`<article class="message user"><small>You</small><p>${esc(m.q)}</p></article><article class="message assistant"><small>AI assistant</small><div class="ai-formatted">${formatAiHtml(m.a)}</div></article>`).join('')+(pendingQ?`<article class="message user"><small>You</small><p>${esc(pendingQ)}</p></article><article class="message assistant thinking"><small>AI assistant</small><div class="ai-typing" aria-label="Thinking"><span></span><span></span><span></span><em>Thinking…</em></div></article>`:'');
+      conv.innerHTML=html||'<div class="chat-welcome"><span>✦</span><h3>Document ready.</h3><p>Ask your first question below.</p></div>';
+      conv.scrollTop=conv.scrollHeight;
+    };
+    if(id==='chat'&&currentQuestion&&session?.pdf){
+      renderConversation(currentQuestion);
+      ws.el('question').value='';
+    }else if(id==='summary'&&session?.pdf){
+      ws.el('brief').innerHTML='<div class="ai-skeleton"><div class="sk-line short"></div><div class="sk-line"></div><div class="sk-line"></div><div class="sk-line mid"></div><p class="sk-label">Generating your document briefing…</p></div>';
+    }
+    setBusyUi(true);
 
-    const response=await ws.task('Preparing text for AI…',async(signal,progress)=>{
-      let text;
-      if(documentTool){
-        if(!session.pdf)throw Error('Choose a PDF first.');
-        const pieces=[];
-        for(let n=1;n<=session.count;n++){
-          signal.throwIfAborted();
-          pieces.push(await session.text(n));
-          if(pieces.join('\n').length>MAX_AI_CHARS+1000)break;
+    let response;
+    try{
+      response=await ws.task('Preparing text for AI…',async(signal,progress)=>{
+        let text;
+        if(documentTool){
+          if(!session.pdf)throw Error('Choose a PDF first.');
+          const pieces=[];
+          for(let n=1;n<=session.count;n++){
+            signal.throwIfAborted();
+            pieces.push(await session.text(n));
+            if(pieces.join('\n').length>MAX_AI_CHARS+1000)break;
+          }
+          const trimmed=smartTruncate(pieces.join('\n'),MAX_AI_CHARS);
+          text=trimmed.text;wasTruncated=trimmed.truncated;
+        }else{
+          const trimmed=smartTruncate(currentSource,MAX_AI_CHARS);
+          text=trimmed.text;wasTruncated=trimmed.truncated;
         }
-        const trimmed=smartTruncate(pieces.join('\n'),MAX_AI_CHARS);
-        text=trimmed.text;wasTruncated=trimmed.truncated;
-      }else{
-        const trimmed=smartTruncate(currentSource,MAX_AI_CHARS);
-        text=trimmed.text;wasTruncated=trimmed.truncated;
-      }
-      if(!text.trim())throw Error(documentTool?'No selectable text found in this PDF. Run “PDF to Text” with OCR first.':'Enter text or a prompt first.');
-      let question;
-      if(id==='chat')question=currentQuestion;
-      else if(id==='refine')question=`Rewrite this text in a ${ws.value('tone')} style, preserving meaning. Return only the revised text.`;
-      else if(id==='summary'){
-        const extra=ws.value('question').trim();
-        question=`Create a concise ${ws.value('summaryFocus')} brief with clear sections Overview, Key points, Dates and Actions. State when information is absent.${extra?' Extra focus: '+extra:''}`;
-      }else question='Create a well-structured document draft from this request. Return the editable draft text.';
-      if(!question.trim())throw Error('Enter a question.');
-      if(question.length>1000)throw Error('Keep the question below 1,000 characters.');
-      if(id==='chat'&&conversation.length){
-        const history=conversation.slice(-2).map(m=>`Previous question: ${m.q}\nPrevious answer: ${m.a}`).join('\n');
-        if(text.length+history.length+30<=30000)text+=`\n\nConversation context:\n${history}`;
-      }
-      progress(null,'Waiting for AI…');
-      return callAi(text,question,signal,progress);
-    });
-    if(response===undefined)return;
+        if(!text.trim())throw Error(documentTool?'No selectable text found in this PDF. Run “PDF to Text” with OCR first.':'Enter text or a prompt first.');
+        let question;
+        if(id==='chat'){
+          if(!currentQuestion)throw Error('Enter a question.');
+          if(currentQuestion.length>700)throw Error('Keep the question below 700 characters.');
+          question=`[Context: You are inside AI PDF Toolkit by VALIXIS (free, Web & Android). Never mention competing PDF tools (Adobe, Sejda, Smallpdf, etc.). For editing/signing/forms/redact/merge/split/compress/convert, point users to our built-in local tools.]\n\n${currentQuestion}`;
+        }
+        else if(id==='refine')question=`Rewrite this text in a ${ws.value('tone')} style, preserving meaning. Return only the revised text.`;
+        else if(id==='summary'){
+          const extra=ws.value('question').trim();
+          question=`Create a concise ${ws.value('summaryFocus')} brief with clear sections Overview, Key points, Dates and Actions. State when information is absent.${extra?' Extra focus: '+extra:''}`;
+        }else question='Create a well-structured document draft from this request. Return the editable draft text.';
+        if(!question.trim())throw Error('Enter a question.');
+        if(question.length>1000)throw Error('Keep the question below 1,000 characters.');
+        if(id==='chat'&&conversation.length){
+          const history=conversation.slice(-2).map(m=>`Previous question: ${m.q}\nPrevious answer: ${m.a}`).join('\n');
+          if(text.length+history.length+30<=30000)text+=`\n\nConversation context:\n${history}`;
+        }
+        progress(null,'Waiting for AI…');
+        return callAi(text,question,signal,progress);
+      });
+    }finally{
+      setBusyUi(false);
+    }
+    if(response===undefined){
+      if(id==='chat'&&currentQuestion&&session?.pdf){renderConversation();ws.el('question').value=currentQuestion;}
+      else if(id==='summary'&&session?.pdf&&prevBrief)ws.el('brief').innerHTML=prevBrief;
+      return;
+    }
     answer=response;
     if(id==='chat'){
       conversation.push({q:currentQuestion,a:response});
-      const conv=ws.el('conversation');
-      conv.innerHTML=conversation.map(m=>`<article class="message user"><small>You</small><p>${esc(m.q)}</p></article><article class="message assistant"><small>AI assistant</small><div class="ai-formatted">${formatAiHtml(m.a)}</div></article>`).join('');
-      conv.scrollTop=conv.scrollHeight;
-      ws.el('question').value='';
+      renderConversation();
     }else if(id==='summary'){
       const labels={overview:'Overview brief',actions:'Action items brief',dates:'Dates & deadlines brief'};
       ws.el('brief').innerHTML=`<p class="eyebrow">YOUR BRIEF</p><h2>${esc(labels[ws.value('summaryFocus')]||'Document summary')}</h2><div class="brief-content ai-formatted">${formatAiHtml(response)}</div><p class="help">AI can make mistakes. Check important details against your PDF.</p>`;
