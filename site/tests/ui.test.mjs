@@ -15,6 +15,6 @@ test('production routes, responsive layouts, themes and navigation', {timeout:24
     }
     await page.setViewportSize({width:390,height:844});for(const [id] of tools){await page.goto(`${host.base}/tools/${id}/`);await page.locator('.work-surface').waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`${id} mobile overflow`);}
     await page.goto(`${host.base}/app.html`);await page.emulateMedia({reducedMotion:'reduce'});await page.keyboard.press('Tab');assert.ok(await page.locator(':focus').count());assert.equal(await page.locator('.tool-tile').first().evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
-    await page.goto(`${host.base}/tools/chat/`);await page.locator('.service-notice').waitFor();assert.ok(await page.locator('#run').isDisabled());assert.deepEqual(errors,[]);
+    await page.goto(`${host.base}/tools/chat/`);await page.locator('.ai-disclosure').waitFor();assert.equal(await page.locator('#run').isDisabled(),false);assert.deepEqual(errors,[]);
   }finally{await browser.close();host.close();}
 });
