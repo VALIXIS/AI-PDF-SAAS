@@ -2,6 +2,7 @@ import { uploader,bindUpload,sourcePassword } from './workspace.js';
 import { sessionFor,Stage } from './document.js';
 import { button,field,select,check,esc,paperControls,getPaper } from './ui.js';
 import { job } from './jobs.js';
+import { describeToolCall,executeToolCall } from './ai-actions.js';
 const aiUrl=import.meta.env.VITE_AI_URL||'https://nqmyccksjakwycyedgaj.supabase.co/functions/v1/ai-pdf-proxy';
 const aiKey=import.meta.env.VITE_AI_KEY||'';
 const MAX_AI_CHARS=29500;
@@ -37,10 +38,10 @@ function wordSet(text){
   return new Set(String(text||'').toLowerCase().replace(/[^\p{L}\p{N}\s'-]+/gu,' ').split(/\s+/).filter(Boolean));
 }
 
-async function callAi(text,question,signal,progress){
+async function callAi(payload,signal,progress){
   const headers={'Content-Type':'application/json'};
   if(aiUrl.includes('.supabase.co')&&aiKey)headers.apikey=aiKey;
-  const body=JSON.stringify({text,question});
+  const body=JSON.stringify(payload);
   for(let attempt=0;attempt<2;attempt++){
     const timeout=new AbortController();
     const stop=()=>timeout.abort();
@@ -58,11 +59,13 @@ async function callAi(text,question,signal,progress){
         throw Error(r.status===400?(detail||'Invalid request. Check your text and question.'):'AI is temporarily unavailable. Your input is preserved; please retry.');
       }
       const data=await r.json();
-      if(typeof data.text!=='string'||!data.text.trim()){
+      const text=typeof data.text==='string'?data.text.trim():'';
+      const toolCall=data?.toolCall?.name?{name:String(data.toolCall.name),args:data.toolCall.args&&typeof data.toolCall.args==='object'?data.toolCall.args:{}}:null;
+      if(!text&&!toolCall){
         if(attempt===0){await new Promise(res=>setTimeout(res,600));continue;}
         throw Error('AI returned an empty response. Please retry.');
       }
-      return data.text.trim();
+      return {text,toolCall};
     }catch(e){
       if(timeout.signal.aborted&&!signal.aborted){
         if(attempt===0){continue;}
@@ -152,11 +155,49 @@ export async function mount(ws){
       if(inlineBtn)inlineBtn.textContent=busy?'Thinking…':origBtn;
       if(hintEl)hintEl.textContent=busy?'Waiting for AI…':origHint;
     };
+    const renderActionCard=(tc,idx)=>{
+      const desc=describeToolCall(tc);
+      if(!desc)return '';
+      const params=desc.details.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+      if(desc.kind==='link'){
+        return `<div class="ai-action-card" data-action-idx="${idx}"><div class="ai-action-head"><span>✦</span><strong>${esc(desc.title)}</strong></div><div class="ai-action-params">${params}</div><div class="ai-action-buttons"><a class="composer-send" href="/tools/${encodeURIComponent(desc.toolId)}/">${esc(desc.label)}</a></div></div>`;
+      }
+      const protectInputs=desc.kind==='protect'?'<div class="ai-protect-inputs"><input type="password" data-user-pw placeholder="Open password (stays on device)" autocomplete="new-password"><input type="password" data-owner-pw placeholder="Owner password (different)" autocomplete="new-password"></div>':'';
+      return `<div class="ai-action-card${desc.destructive?' destructive':''}" data-action-idx="${idx}"><div class="ai-action-head"><span>✦</span><strong>${esc(desc.title)}</strong>${desc.destructive?'<em class="ai-action-warn">Modifies pages</em>':''}</div><div class="ai-action-params">${params}</div>${protectInputs}<div class="ai-action-buttons"><button type="button" class="composer-send" data-exec-action="${idx}">Run on this PDF ↗</button><button type="button" class="quiet" data-dismiss-action="${idx}">Dismiss</button></div></div>`;
+    };
     const renderConversation=(pendingQ='')=>{
       const conv=ws.el('conversation');
       if(!conv)return;
-      const html=conversation.map(m=>`<article class="message user"><small>You</small><p>${esc(m.q)}</p></article><article class="message assistant"><small>AI assistant</small><div class="ai-formatted">${formatAiHtml(m.a)}</div></article>`).join('')+(pendingQ?`<article class="message user"><small>You</small><p>${esc(pendingQ)}</p></article><article class="message assistant thinking"><small>AI assistant</small><div class="ai-typing" aria-label="Thinking"><span></span><span></span><span></span><em>Thinking…</em></div></article>`:'');
+      const html=conversation.map((m,idx)=>{
+        const actionHtml=m.toolCall&&!m.dismissed?(m.actionDone?`<div class="ai-action-done">✓ ${esc(m.actionDone)}</div>`:renderActionCard(m.toolCall,idx)):'';
+        const bodyHtml=m.a?`<div class="ai-formatted">${formatAiHtml(m.a)}</div>`:'';
+        return `<article class="message user"><small>You</small><p>${esc(m.q)}</p></article><article class="message assistant"><small>AI assistant</small>${bodyHtml}${actionHtml}</article>`;
+      }).join('')+(pendingQ?`<article class="message user"><small>You</small><p>${esc(pendingQ)}</p></article><article class="message assistant thinking"><small>AI assistant</small><div class="ai-typing" aria-label="Thinking"><span></span><span></span><span></span><em>Thinking…</em></div></article>`:'');
       conv.innerHTML=html||'<div class="chat-welcome"><span>✦</span><h3>Document ready.</h3><p>Ask your first question below.</p></div>';
+      conv.querySelectorAll('[data-dismiss-action]').forEach(btn=>btn.onclick=()=>{
+        const i=Number(btn.dataset.dismissAction);
+        if(conversation[i])conversation[i].dismissed=true;
+        renderConversation();
+      });
+      conv.querySelectorAll('[data-exec-action]').forEach(btn=>btn.onclick=async()=>{
+        const i=Number(btn.dataset.execAction);
+        const item=conversation[i];
+        if(!item?.toolCall)return;
+        const card=btn.closest('.ai-action-card');
+        const extra=item.toolCall.name==='protect_pdf'?{user:card?.querySelector('[data-user-pw]')?.value||'',owner:card?.querySelector('[data-owner-pw]')?.value||''}:{};
+        btn.disabled=true;btn.textContent='Running locally…';
+        try{
+          const out=await ws.task(`Running ${describeToolCall(item.toolCall)?.title||'PDF action'} locally…`,(signal,progress)=>executeToolCall(item.toolCall,session,signal,progress,extra));
+          if(!out){btn.disabled=false;btn.textContent='Run on this PDF ↗';return;}
+          item.actionDone=out.note||'Completed locally. Download below.';
+          ws.result(out.bytes,out.filename,out.type,out.note);
+          renderConversation();
+          ws.el('result')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+        }catch(err){
+          btn.disabled=false;btn.textContent='Run on this PDF ↗';
+          ws.status(err.message||'Unable to execute PDF action.',true);
+        }
+      });
       conv.scrollTop=conv.scrollHeight;
     };
     if(id==='chat'&&currentQuestion&&session?.pdf){
@@ -186,25 +227,23 @@ export async function mount(ws){
           text=trimmed.text;wasTruncated=trimmed.truncated;
         }
         if(!text.trim())throw Error(documentTool?'No selectable text found in this PDF. Run “PDF to Text” with OCR first.':'Enter text or a prompt first.');
-        let question;
         if(id==='chat'){
           if(!currentQuestion)throw Error('Enter a question.');
-          if(currentQuestion.length>700)throw Error('Keep the question below 700 characters.');
-          question=`[Context: You are inside AI PDF Toolkit by VALIXIS (free, Web & Android). Never mention competing PDF tools (Adobe, Sejda, Smallpdf, etc.). For editing/signing/forms/redact/merge/split/compress/convert, point users to our built-in local tools.]\n\n${currentQuestion}`;
+          if(currentQuestion.length>1000)throw Error('Keep the question below 1,000 characters.');
+          const history=conversation.slice(-2).map(m=>`User: ${m.q}\nAssistant: ${m.a||m.toolCall?.name||''}`).join('\n');
+          progress(null,'Waiting for AI…');
+          return callAi({action:'agentChat',text,question:currentQuestion,pageCount:session.count,history},signal,progress);
         }
-        else if(id==='refine')question=`Rewrite this text in a ${ws.value('tone')} style, preserving meaning. Return only the revised text.`;
+        let question;
+        if(id==='refine')question=`Rewrite this text in a ${ws.value('tone')} style, preserving meaning. Return only the revised text.`;
         else if(id==='summary'){
           const extra=ws.value('question').trim();
           question=`Create a concise ${ws.value('summaryFocus')} brief with clear sections Overview, Key points, Dates and Actions. State when information is absent.${extra?' Extra focus: '+extra:''}`;
         }else question='Create a well-structured document draft from this request. Return the editable draft text.';
         if(!question.trim())throw Error('Enter a question.');
         if(question.length>1000)throw Error('Keep the question below 1,000 characters.');
-        if(id==='chat'&&conversation.length){
-          const history=conversation.slice(-2).map(m=>`Previous question: ${m.q}\nPrevious answer: ${m.a}`).join('\n');
-          if(text.length+history.length+30<=30000)text+=`\n\nConversation context:\n${history}`;
-        }
         progress(null,'Waiting for AI…');
-        return callAi(text,question,signal,progress);
+        return callAi({text,question},signal,progress);
       });
     }finally{
       setBusyUi(false);
@@ -214,19 +253,21 @@ export async function mount(ws){
       else if(id==='summary'&&session?.pdf&&prevBrief)ws.el('brief').innerHTML=prevBrief;
       return;
     }
-    answer=response;
+    const respText=response.text||'';
+    const respTool=response.toolCall||null;
+    answer=respText||(respTool?describeToolCall(respTool)?.title||'':'');
     if(id==='chat'){
-      conversation.push({q:currentQuestion,a:response});
+      conversation.push({q:currentQuestion,a:respText,toolCall:respTool});
       renderConversation();
     }else if(id==='summary'){
       const labels={overview:'Overview brief',actions:'Action items brief',dates:'Dates & deadlines brief'};
-      ws.el('brief').innerHTML=`<p class="eyebrow">YOUR BRIEF</p><h2>${esc(labels[ws.value('summaryFocus')]||'Document summary')}</h2><div class="brief-content ai-formatted">${formatAiHtml(response)}</div><p class="help">AI can make mistakes. Check important details against your PDF.</p>`;
+      ws.el('brief').innerHTML=`<p class="eyebrow">YOUR BRIEF</p><h2>${esc(labels[ws.value('summaryFocus')]||'Document summary')}</h2><div class="brief-content ai-formatted">${formatAiHtml(respText)}</div><p class="help">AI can make mistakes. Check important details against your PDF.</p>`;
     }else{
-      ws.el('aiDraft').value=response;
+      ws.el('aiDraft').value=respText;
       if(id==='refine'){
         const beforeWords=currentSource.trim().split(/\s+/).filter(Boolean);
-        const afterWords=response.trim().split(/\s+/).filter(Boolean);
-        const beforeSet=wordSet(currentSource),afterSet=wordSet(response);
+        const afterWords=respText.trim().split(/\s+/).filter(Boolean);
+        const beforeSet=wordSet(currentSource),afterSet=wordSet(respText);
         const removed=[...beforeSet].filter(w=>!afterSet.has(w)).slice(0,40);
         const added=[...afterSet].filter(w=>!beforeSet.has(w)).slice(0,40);
         ws.el('changePreview').innerHTML=`<h3>Changes (${beforeWords.length} → ${afterWords.length} words)</h3>${removed.length?`<p><del>${esc(removed.join(', '))}</del></p>`:''}${added.length?`<p><ins>${esc(added.join(', '))}</ins></p>`:''}<small>Word-level summary; review the full revision above.</small>`;
