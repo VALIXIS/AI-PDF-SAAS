@@ -38,6 +38,7 @@ jobs:
         working-directory: site
         env:
           VITE_AI_URL: ${{ vars.VITE_AI_URL }}
+          VITE_AI_KEY: ${{ vars.VITE_AI_KEY }}
       - run: npx playwright install --with-deps chromium
         working-directory: site
       - run: npm test

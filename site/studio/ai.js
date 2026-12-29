@@ -3,7 +3,7 @@ import { sessionFor,Stage } from './document.js';
 import { button,field,select,check,esc,paperControls,getPaper } from './ui.js';
 import { job } from './jobs.js';
 const aiUrl=import.meta.env.VITE_AI_URL||'https://nqmyccksjakwycyedgaj.supabase.co/functions/v1/ai-pdf-proxy';
-const aiKey=import.meta.env.VITE_AI_KEY||'sb_publishable_uyfCmoI02feYRTFAvWLKPQ_4R7U-HpF';
+const aiKey=import.meta.env.VITE_AI_KEY||'';
 export async function mount(ws){
   const id=ws.id,documentTool=['chat','summary'].includes(id),session=documentTool?sessionFor(ws):null;let stage,answer='',conversation=[];
   const consent=`<div class="ai-disclosure"><h3>Before you use AI</h3><p>Only your entered or extracted text is sent to the AI provider. PDF files remain here. Under Gemini’s free-tier terms, submitted text may be used to improve services. Avoid private or confidential information.</p><a href="/privacy.html">Read the data policy</a>${check('consent','I agree to send this text to AI')}</div>${!aiUrl?'<div class="service-notice" role="status"><b>AI is not connected yet</b><p>The document tools work locally. AI requests become available when the service is connected.</p></div>':''}`;

@@ -1,0 +1,10 @@
+title = "gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist public Supabase publishable client key from initial AI proxy commit"
+commits = [
+  "ad62bef611d68de8c57293daec257561d810e79b",
+]
