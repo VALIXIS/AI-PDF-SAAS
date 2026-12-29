@@ -40,6 +40,10 @@ export function describeToolCall(toolCall) {
   const name = String(toolCall?.name || '');
   const a = toolCall?.args && typeof toolCall.args === 'object' ? toolCall.args : {};
   switch (name) {
+    case 'merge_pdfs':
+      return { title: 'Merge Attached PDFs', details: [['Mode', 'Combine all attached PDFs in order locally']], kind: 'run', destructive: false };
+    case 'extract_text':
+      return { title: 'Extract Text to TXT', details: [['Output', 'Downloadable plain-text (.txt) file']], kind: 'run', destructive: false };
     case 'compress_pdf':
       return { title: 'Compress PDF', details: [['Mode', 'Local loss-aware optimization']], kind: 'run', destructive: false };
     case 'extract_pages':
@@ -71,6 +75,14 @@ export async function executeToolCall(toolCall, session, signal, progress, extra
   const name = String(toolCall?.name || '');
   const a = toolCall?.args && typeof toolCall.args === 'object' ? toolCall.args : {};
 
+  if (name === 'merge_pdfs') {
+    const docs = Array.isArray(extra.docs) ? extra.docs : [];
+    if (docs.length < 2) throw Error('Attach at least 2 PDFs to merge them.');
+    const files = docs.map(d => d.session.bytes);
+    const out = await job('merge', { files }, signal, progress);
+    return { bytes: out, filename: 'merged.pdf', type: 'application/pdf', note: `Merged ${docs.length} PDFs locally.` };
+  }
+
   if (name === 'create_pdf_from_text') {
     const title = String(a.title || 'AI Document').slice(0, 120);
     const text = String(a.text || '').trim();
@@ -84,6 +96,16 @@ export async function executeToolCall(toolCall, session, signal, progress, extra
   const count = session.count;
 
   switch (name) {
+    case 'extract_text': {
+      const pieces = [];
+      for (let n = 1; n <= count; n++) {
+        signal.throwIfAborted();
+        const t = await session.text(n);
+        pieces.push(`--- Page ${n} ---\n${t || '[No selectable text]'}`);
+      }
+      const text = pieces.join('\n\n');
+      return { bytes: new TextEncoder().encode(text), filename: 'extracted-text.txt', type: 'text/plain', note: `Extracted text from ${count} page(s).` };
+    }
     case 'compress_pdf': {
       const res = await job('compress', { bytes }, signal, progress);
       const saved = Math.max(0, res.before - res.bytes.length);

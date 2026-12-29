@@ -1,11 +1,12 @@
 import { uploader,bindUpload,sourcePassword } from './workspace.js';
-import { sessionFor,Stage } from './document.js';
+import { DocumentSession,sessionFor,Stage } from './document.js';
 import { button,field,select,check,esc,paperControls,getPaper } from './ui.js';
 import { job } from './jobs.js';
 import { describeToolCall,executeToolCall } from './ai-actions.js';
 const aiUrl=import.meta.env.VITE_AI_URL||'https://nqmyccksjakwycyedgaj.supabase.co/functions/v1/ai-pdf-proxy';
 const aiKey=import.meta.env.VITE_AI_KEY||'';
 const MAX_AI_CHARS=29500;
+const MAX_CHAT_CHARS=78000;
 const AI_TIMEOUT_MS=55000;
 
 function formatAiHtml(raw){
@@ -80,12 +81,12 @@ async function callAi(payload,signal,progress){
 }
 
 export async function mount(ws){
-  const id=ws.id,documentTool=['chat','summary'].includes(id),session=documentTool?sessionFor(ws):null;let stage,answer='',conversation=[];
+  const id=ws.id,documentTool=['chat','summary'].includes(id),isChat=id==='chat',session=documentTool?sessionFor(ws):null;let stage,answer='',conversation=[],attachedDocs=[],activeDocIdx=0;
   const consent=`<div class="ai-disclosure"><h3>Before you use AI</h3><p>Only your entered or extracted text is sent to the AI provider. PDF files remain on this device. Avoid private or confidential information.</p><a href="/privacy.html" target="_blank" rel="noopener">Read the data policy</a>${check('consent','I agree to send this text to AI')}</div>${!aiUrl?'<div class="service-notice" role="status"><b>AI is not connected yet</b><p>The document tools work locally. AI requests become available when the service is connected.</p></div>':''}`;
   let main,aside,action;
   if(id==='chat'){
-    main='<div class="conversation-layout"><section class="document-pane"><div class="surface-heading"><h2>Your document</h2></div><div id="documentStage"></div></section><section class="chat-pane ai-chat-shell"><div class="surface-heading"><h2>Ask your document</h2><button id="clearChat" class="quiet">Clear conversation</button></div><div id="conversation" class="conversation" aria-live="polite"><div class="chat-welcome"><span>✦</span><h3>A second pair of eyes.</h3><p>Upload a PDF and ask about facts, definitions or action items.</p></div></div><div class="prompt-chips"><button type="button" data-prompt="What are the key facts?">Key facts</button><button type="button" data-prompt="What actions are required?">Action items</button><button type="button" data-prompt="Summarize this document in 5 bullet points.">Quick summary</button></div><div class="ai-composer"><label class="ai-composer-label" for="question"><span>✦</span> Enter your question</label><textarea id="question" rows="2" placeholder="Ask anything about your PDF… (Ctrl+Enter to send)"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint" id="composerHint">Ctrl+Enter to send</span><button type="button" data-trigger-run data-process class="composer-send">Ask AI ↗</button></div></div></section></div>';
-    aside='<h2>Choose your PDF</h2>'+sourcePassword()+uploader(ws)+consent;action='Ask question';
+    main='<div class="conversation-layout"><section class="document-pane"><div class="surface-heading"><h2>Your document</h2></div><div id="documentStage"></div></section><section class="chat-pane ai-chat-shell"><div class="surface-heading"><h2>Ask your document</h2><button id="clearChat" class="quiet">Clear conversation</button></div><div id="conversation" class="conversation" aria-live="polite"><div class="chat-welcome"><span>✦</span><h3>A second pair of eyes.</h3><p>Upload one or more PDFs to chat, compare, merge, watermark, rotate, or compress.</p></div></div><div class="prompt-chips"><button type="button" data-prompt="What are the key facts?">Key facts</button><button type="button" data-prompt="Compare these PDFs and highlight key differences.">Compare PDFs</button><button type="button" data-prompt="Merge these PDFs into one file.">Merge PDFs</button><button type="button" data-prompt="Compress this PDF.">Compress</button></div><div class="ai-composer"><label class="ai-composer-label" for="question"><span>✦</span> Enter your question or PDF command</label><textarea id="question" rows="2" placeholder="Ask a question, compare PDFs, or say “merge / rotate / watermark / compress”…"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint" id="composerHint">Ctrl+Enter to send</span><button type="button" data-trigger-run data-process class="composer-send">Ask AI ↗</button></div></div></section></div>';
+    aside='<h2>Choose PDFs</h2>'+sourcePassword()+uploader(ws,{multiple:true,label:'Add PDF file(s)',help:'Attach 1 or more PDFs (up to 50 MB each)'})+'<div id="attachedDocs" class="attached-docs"></div>'+consent;action='Ask question';
   }else if(id==='summary'){
     main='<div class="briefing-layout ai-chat-shell"><div class="surface-heading"><h2>Your document briefing</h2><span class="subtle-tag">SUMMARY</span></div><div id="brief" class="brief-sheet"><h3>The essentials, in one place.</h3><p>Choose a focus and generate a brief. Review important details against the original.</p></div><div class="ai-composer"><label class="ai-composer-label" for="question"><span>✦</span> Additional focus (optional)</label><textarea id="question" rows="2" placeholder="e.g. Highlight payment terms, risks, or deadlines…"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint" id="composerHint">Uses the selected brief type</span><button type="button" data-trigger-run data-process class="composer-send">Generate brief ↗</button></div></div><details class="original-preview"><summary>View original PDF</summary><div id="documentStage"></div></details></div>';
     aside='<h2>Document & focus</h2>'+sourcePassword()+uploader(ws)+select('summaryFocus','Brief type',[['overview','Overview and key points'],['actions','Action items and responsibilities'],['dates','Dates and deadlines']])+consent;action='Generate brief';
@@ -98,17 +99,60 @@ export async function mount(ws){
   }
   ws.layout(`ai-workbench ${id}-workbench`,main,aside,`<p>${documentTool?'Only extracted text is shared after your consent.':'You decide when your text is shared.'}</p><button id="run" data-process class="primary" ${!aiUrl?'disabled':''}>${action} ✦</button><button id="copyAnswer" class="secondary">Copy result</button><button id="exportAnswer" class="secondary">${id==='ai-pdf'?'Export draft as PDF':'Export text'}</button>`);
 
-  if(documentTool){
+  const activeSession=()=>isChat?(attachedDocs[activeDocIdx]?.session||null):session;
+  const showDocStage=async(sess)=>{
+    if(!sess)return;
+    stage?.dispose();
+    stage=new Stage(ws.el('documentStage'),sess);
+    ws.cleanups.push(()=>stage.dispose());
+    await stage.show(1);
+  };
+  const renderAttachedDocs=()=>{
+    const box=ws.el('attachedDocs');
+    if(!box)return;
+    if(!attachedDocs.length){box.innerHTML='';return;}
+    box.innerHTML=attachedDocs.map((d,i)=>`<div class="attached-doc${i===activeDocIdx?' active':''}"><button type="button" data-select-doc="${i}" class="doc-name" title="${esc(d.name)}">${esc(d.name)} <small>(${d.session.count}p)</small></button><button type="button" data-remove-doc="${i}" aria-label="Remove ${esc(d.name)}" class="doc-rm">×</button></div>`).join('');
+    box.querySelectorAll('[data-select-doc]').forEach(b=>b.onclick=async()=>{activeDocIdx=Number(b.dataset.selectDoc);renderAttachedDocs();await showDocStage(attachedDocs[activeDocIdx]?.session);});
+    box.querySelectorAll('[data-remove-doc]').forEach(b=>b.onclick=async()=>{
+      const idx=Number(b.dataset.removeDoc);
+      const removed=attachedDocs.splice(idx,1)[0];
+      removed?.session.dispose();
+      activeDocIdx=Math.max(0,Math.min(activeDocIdx,attachedDocs.length-1));
+      renderAttachedDocs();
+      if(attachedDocs.length)await showDocStage(attachedDocs[activeDocIdx].session);
+      else{stage?.dispose();ws.el('documentStage').innerHTML='';ws.el('uploadZone').classList.remove('compact');}
+    });
+  };
+  if(isChat){
+    bindUpload(ws,async files=>{
+      const added=await ws.task(`Opening ${files.length} document${files.length===1?'':'s'}…`,async signal=>{
+        const list=[];
+        for(const f of files){
+          signal.throwIfAborted();
+          const s=new DocumentSession();
+          ws.cleanups.push(()=>s.dispose());
+          await s.open(f,ws.value('sourcePassword'),signal);
+          list.push({name:f.name,session:s});
+        }
+        return list;
+      });
+      if(!added?.length)return;
+      attachedDocs.push(...added);
+      activeDocIdx=attachedDocs.length-1;
+      ws.el('uploadZone').classList.add('compact');
+      renderAttachedDocs();
+      await showDocStage(attachedDocs[activeDocIdx].session);
+      if(attachedDocs.length>1)ws.status(`${attachedDocs.length} PDFs attached. Ask to compare, merge, or edit them!`);
+      else ws.status(`PDF ready (${attachedDocs[0].session.count} page${attachedDocs[0].session.count===1?'':'s'}). Check consent and ask AI.`);
+      if(!aiUrl)ws.el('run').disabled=true;
+    });
+  }else if(documentTool){
     bindUpload(ws,async files=>{
       const ok=await ws.task('Opening document…',async signal=>{await session.open(files[0],ws.value('sourcePassword'),signal);return true;});
       if(!ok)return;
       conversation=[];answer='';
-      if(id==='chat')ws.el('conversation').innerHTML='<div class="chat-welcome"><span>✦</span><h3>Document ready.</h3><p>Ask your first question below.</p></div>';
       ws.el('uploadZone').classList.add('compact');
-      stage?.dispose();
-      stage=new Stage(ws.el('documentStage'),session);
-      ws.cleanups.push(()=>stage.dispose());
-      await stage.show(1);
+      await showDocStage(session);
       let firstText='';
       try{firstText=await session.text(1);}catch{}
       if(!firstText.trim()&&session.count===1){
@@ -184,10 +228,10 @@ export async function mount(ws){
         const item=conversation[i];
         if(!item?.toolCall)return;
         const card=btn.closest('.ai-action-card');
-        const extra=item.toolCall.name==='protect_pdf'?{user:card?.querySelector('[data-user-pw]')?.value||'',owner:card?.querySelector('[data-owner-pw]')?.value||''}:{};
+        const extra=item.toolCall.name==='protect_pdf'?{user:card?.querySelector('[data-user-pw]')?.value||'',owner:card?.querySelector('[data-owner-pw]')?.value||''}:{docs:attachedDocs};
         btn.disabled=true;btn.textContent='Running locally…';
         try{
-          const out=await ws.task(`Running ${describeToolCall(item.toolCall)?.title||'PDF action'} locally…`,(signal,progress)=>executeToolCall(item.toolCall,session,signal,progress,extra));
+          const out=await ws.task(`Running ${describeToolCall(item.toolCall)?.title||'PDF action'} locally…`,(signal,progress)=>executeToolCall(item.toolCall,activeSession(),signal,progress,extra));
           if(!out){btn.disabled=false;btn.textContent='Run on this PDF ↗';return;}
           item.actionDone=out.note||'Completed locally. Download below.';
           ws.result(out.bytes,out.filename,out.type,out.note);
@@ -200,7 +244,7 @@ export async function mount(ws){
       });
       conv.scrollTop=conv.scrollHeight;
     };
-    if(id==='chat'&&currentQuestion&&session?.pdf){
+    if(id==='chat'&&currentQuestion&&activeSession()?.pdf){
       renderConversation(currentQuestion);
       ws.el('question').value='';
     }else if(id==='summary'&&session?.pdf){
@@ -211,8 +255,29 @@ export async function mount(ws){
     let response;
     try{
       response=await ws.task('Preparing text for AI…',async(signal,progress)=>{
-        let text;
-        if(documentTool){
+        let text,totalPages=1,docCount=1;
+        if(isChat){
+          if(!attachedDocs.length)throw Error('Choose at least one PDF first.');
+          docCount=attachedDocs.length;
+          totalPages=attachedDocs.reduce((sum,d)=>sum+d.session.count,0);
+          const blocks=[];
+          const perDocCap=Math.max(8000,Math.floor(MAX_CHAT_CHARS/docCount));
+          for(let idx=0;idx<docCount;idx++){
+            const d=attachedDocs[idx];
+            const pieces=[];
+            for(let n=1;n<=d.session.count;n++){
+              signal.throwIfAborted();
+              pieces.push(await d.session.text(n));
+              if(pieces.join('\n').length>perDocCap+500)break;
+            }
+            const t=smartTruncate(pieces.join('\n'),perDocCap);
+            if(t.truncated)wasTruncated=true;
+            blocks.push(docCount>1?`=== DOCUMENT ${idx+1}: ${d.name} (${d.session.count} pages) ===\n${t.text}`:t.text);
+          }
+          const combined=smartTruncate(blocks.join('\n\n'),MAX_CHAT_CHARS);
+          text=combined.text;
+          if(combined.truncated)wasTruncated=true;
+        }else if(documentTool){
           if(!session.pdf)throw Error('Choose a PDF first.');
           const pieces=[];
           for(let n=1;n<=session.count;n++){
@@ -232,7 +297,7 @@ export async function mount(ws){
           if(currentQuestion.length>1000)throw Error('Keep the question below 1,000 characters.');
           const history=conversation.slice(-2).map(m=>`User: ${m.q}\nAssistant: ${m.a||m.toolCall?.name||''}`).join('\n');
           progress(null,'Waiting for AI…');
-          return callAi({action:'agentChat',text,question:currentQuestion,pageCount:session.count,history},signal,progress);
+          return callAi({action:'agentChat',text,question:currentQuestion,pageCount:totalPages,docCount,history},signal,progress);
         }
         let question;
         if(id==='refine')question=`Rewrite this text in a ${ws.value('tone')} style, preserving meaning. Return only the revised text.`;
@@ -249,7 +314,7 @@ export async function mount(ws){
       setBusyUi(false);
     }
     if(response===undefined){
-      if(id==='chat'&&currentQuestion&&session?.pdf){renderConversation();ws.el('question').value=currentQuestion;}
+      if(id==='chat'&&currentQuestion&&activeSession()?.pdf){renderConversation();ws.el('question').value=currentQuestion;}
       else if(id==='summary'&&session?.pdf&&prevBrief)ws.el('brief').innerHTML=prevBrief;
       return;
     }
