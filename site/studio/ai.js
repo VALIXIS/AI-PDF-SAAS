@@ -97,7 +97,7 @@ export async function mount(ws){
     main='<div class="ai-writing-layout"><section class="prompt-composer ai-chat-shell"><div class="surface-heading"><h2>What are we writing?</h2><span class="subtle-tag">AI COMPOSER</span></div><div class="prompt-chips"><button type="button" data-source="Create a clear project brief with goals, milestones and next steps.">Project brief</button><button type="button" data-source="Turn these notes into an organized study guide:">Study guide</button><button type="button" data-source="Write a concise executive memo covering context, key points and recommendations.">Executive memo</button></div><div class="ai-composer"><label class="ai-composer-label" for="source"><span>✦</span> Describe your document or paste notes</label><textarea id="source" rows="4" placeholder="Create a project brief from these notes…"></textarea><div class="ai-composer-foot"><span class="ai-composer-hint" id="composerHint">Ctrl+Enter to generate</span><button type="button" data-trigger-run data-process class="composer-send">Generate ↗</button></div></div></section><section class="generated-draft"><div class="surface-heading"><h2>Your editable draft</h2><span class="subtle-tag">REVIEW BEFORE EXPORT</span></div><textarea id="aiDraft" class="draft-editor" aria-label="Generated draft" placeholder="Your generated draft will appear here. You can edit it before export."></textarea><div id="draftPreview"></div></section></div>';
     aside='<h2>Document setup</h2>'+field('title','Document title','AI document')+paperControls()+consent;action='Generate draft';
   }
-  ws.layout(`ai-workbench ${id}-workbench`,main,aside,`<p>${documentTool?'Only extracted text is shared after your consent.':'You decide when your text is shared.'}</p><button id="run" data-process class="primary" ${!aiUrl?'disabled':''}>${action} ✦</button><button id="copyAnswer" class="secondary">Copy result</button><button id="exportAnswer" class="secondary">${id==='ai-pdf'?'Export draft as PDF':'Export text'}</button>`);
+  ws.layout(`ai-workbench ${id}-workbench`,main,aside,`<p>${documentTool?'Only extracted text is shared after your consent.':'You decide when your text is shared.'}</p><button id="run" data-process class="primary" ${!aiUrl?'disabled':''}>${action} ✦</button><button id="copyAnswer" class="secondary">Copy result</button><button id="exportAnswer" class="secondary">${id==='ai-pdf'?'Export draft as PDF':'Export text'}</button>${documentTool?'<button id="exportPdf" class="secondary">Export as PDF</button>':''}`);
 
   const activeSession=()=>isChat?(attachedDocs[activeDocIdx]?.session||null):session;
   const showDocStage=async(sess)=>{
@@ -107,9 +107,20 @@ export async function mount(ws){
     ws.cleanups.push(()=>stage.dispose());
     await stage.show(1);
   };
+  const updatePromptChips=()=>{
+    if(!isChat)return;
+    const bar=ws.root.querySelector('.prompt-chips');
+    if(!bar)return;
+    const chips=attachedDocs.length>=2
+      ?[['Compare these PDFs and highlight key differences.','Compare PDFs'],['Merge these PDFs into one file.','Merge PDFs'],['What are the key facts across all attached PDFs?','Key facts']]
+      :[['What are the key facts?','Key facts'],['Add a CONFIDENTIAL watermark on all pages.','Watermark'],['Compress this PDF.','Compress'],['Rotate page 1 by 90 degrees.','Rotate']];
+    bar.innerHTML=chips.map(([p,l])=>`<button type="button" data-prompt="${esc(p)}">${esc(l)}</button>`).join('');
+    bar.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{ws.el('question').value=b.dataset.prompt;ws.el('question').focus();});
+  };
   const renderAttachedDocs=()=>{
     const box=ws.el('attachedDocs');
     if(!box)return;
+    updatePromptChips();
     if(!attachedDocs.length){box.innerHTML='';return;}
     box.innerHTML=attachedDocs.map((d,i)=>`<div class="attached-doc${i===activeDocIdx?' active':''}"><button type="button" data-select-doc="${i}" class="doc-name" title="${esc(d.name)}">${esc(d.name)} <small>(${d.session.count}p)</small></button><button type="button" data-remove-doc="${i}" aria-label="Remove ${esc(d.name)}" class="doc-rm">×</button></div>`).join('');
     box.querySelectorAll('[data-select-doc]').forEach(b=>b.onclick=async()=>{activeDocIdx=Number(b.dataset.selectDoc);renderAttachedDocs();await showDocStage(attachedDocs[activeDocIdx]?.session);});
@@ -172,9 +183,22 @@ export async function mount(ws){
   ws.on('clearChat','click',()=>{conversation=[];answer='';ws.el('conversation').innerHTML='<div class="chat-welcome"><span>✦</span><h3>Conversation cleared.</h3><p>Ask a new question about your document.</p></div>';});
   ws.on('resetDraft','click',()=>{ws.el('aiDraft').value='';answer='';ws.el('changePreview').replaceChildren();ws.status('Revision cleared.');});
   ws.on('acceptDraft','click',()=>{if(!ws.value('aiDraft').trim())throw Error('Generate a revision first.');ws.el('source').value=ws.value('aiDraft');ws.el('changePreview').replaceChildren();ws.status('Revision copied to the original editor.');});
-  const resultText=()=>ws.el('aiDraft')?ws.value('aiDraft'):answer;
+  const resultText=()=>{
+    if(ws.el('aiDraft'))return ws.value('aiDraft');
+    if(id==='chat'&&conversation.length)return conversation.map(m=>`You: ${m.q}\nAI: ${m.a||(m.toolCall?`[${describeToolCall(m.toolCall)?.title||m.toolCall.name}]`:'')}`).join('\n\n');
+    return answer;
+  };
   ws.on('copyAnswer','click',async()=>{const text=resultText();if(!text.trim())throw Error('Generate a result first.');await navigator.clipboard.writeText(text);ws.status('Result copied.');});
   ws.on('exportAnswer','click',async()=>{const text=resultText();if(!text.trim())throw Error('Generate or enter a draft first.');if(id==='ai-pdf'){const bytes=await ws.task('Creating your PDF…',(signal,progress)=>job('write',{...getPaper(ws),title:ws.value('title'),text},signal,progress));if(bytes)ws.result(bytes,'ai-document.pdf');}else ws.result(text,`${id}.txt`,'text/plain');});
+  if(documentTool){
+    ws.on('exportPdf','click',async()=>{
+      const text=resultText();
+      if(!text.trim())throw Error('Generate a result first.');
+      const title=id==='summary'?'AI Document Summary':'AI PDF Chat Transcript';
+      const bytes=await ws.task('Creating your PDF…',(signal,progress)=>job('write',{paper:'a4',orientation:'portrait',margin:40,title,text},signal,progress));
+      if(bytes)ws.result(bytes,`${id}-export.pdf`,'application/pdf','Formatted locally on your device.');
+    });
+  }
 
   ws.on('consent','change',()=>{if(ws.el('consent').checked)ws.root.querySelector('.ai-disclosure')?.classList.remove('attention');});
 
@@ -213,7 +237,7 @@ export async function mount(ws){
       const conv=ws.el('conversation');
       if(!conv)return;
       const html=conversation.map((m,idx)=>{
-        const actionHtml=m.toolCall&&!m.dismissed?(m.actionDone?`<div class="ai-action-done">✓ ${esc(m.actionDone)}</div>`:renderActionCard(m.toolCall,idx)):'';
+        const actionHtml=m.toolCall&&!m.dismissed?(m.actionDone?`<div class="ai-action-done"><span>✓ ${esc(m.actionDone)}</span>${m.outputPdf?`<button type="button" class="chain-btn" data-chain-action="${idx}">Use result in chat ↺</button>`:''}</div>`:renderActionCard(m.toolCall,idx)):'';
         const bodyHtml=m.a?`<div class="ai-formatted">${formatAiHtml(m.a)}</div>`:'';
         return `<article class="message user"><small>You</small><p>${esc(m.q)}</p></article><article class="message assistant"><small>AI assistant</small>${bodyHtml}${actionHtml}</article>`;
       }).join('')+(pendingQ?`<article class="message user"><small>You</small><p>${esc(pendingQ)}</p></article><article class="message assistant thinking"><small>AI assistant</small><div class="ai-typing" aria-label="Thinking"><span></span><span></span><span></span><em>Thinking…</em></div></article>`:'');
@@ -222,6 +246,21 @@ export async function mount(ws){
         const i=Number(btn.dataset.dismissAction);
         if(conversation[i])conversation[i].dismissed=true;
         renderConversation();
+      });
+      conv.querySelectorAll('[data-chain-action]').forEach(btn=>btn.onclick=async()=>{
+        const i=Number(btn.dataset.chainAction);
+        const item=conversation[i];
+        if(!item?.outputPdf)return;
+        const f=new File([item.outputPdf.bytes],item.outputPdf.filename,{type:'application/pdf'});
+        const s=new DocumentSession();
+        ws.cleanups.push(()=>s.dispose());
+        await s.open(f,'');
+        attachedDocs.push({name:f.name,session:s});
+        activeDocIdx=attachedDocs.length-1;
+        ws.el('uploadZone').classList.add('compact');
+        renderAttachedDocs();
+        await showDocStage(s);
+        ws.status(`Loaded "${f.name}" into chat. Ready for your next step!`);
       });
       conv.querySelectorAll('[data-exec-action]').forEach(btn=>btn.onclick=async()=>{
         const i=Number(btn.dataset.execAction);
@@ -234,6 +273,7 @@ export async function mount(ws){
           const out=await ws.task(`Running ${describeToolCall(item.toolCall)?.title||'PDF action'} locally…`,(signal,progress)=>executeToolCall(item.toolCall,activeSession(),signal,progress,extra));
           if(!out){btn.disabled=false;btn.textContent='Run on this PDF ↗';return;}
           item.actionDone=out.note||'Completed locally. Download below.';
+          if(out.type==='application/pdf'&&item.toolCall.name!=='protect_pdf')item.outputPdf={bytes:out.bytes,filename:out.filename};
           ws.result(out.bytes,out.filename,out.type,out.note);
           renderConversation();
           ws.el('result')?.scrollIntoView({behavior:'smooth',block:'nearest'});
