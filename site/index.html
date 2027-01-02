@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0B0B0E">
-  <meta name="description" content="AI PDF Toolkit by VALIXIS: convert, organize, edit, sign and understand PDFs directly in your browser with zero cloud uploads.">
+  <meta name="theme-color" content="#F8F6F1">
+  <meta name="description" content="AI PDF Toolkit by VALIXIS: convert, organize, edit, sign, compare, merge, and understand PDFs directly in your browser with zero cloud uploads.">
   <title>AI PDF Toolkit — Minimal Document SaaS Studio</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI PDF Toolkit by VALIXIS">
@@ -18,129 +18,297 @@
   <meta name="twitter:image" content="https://aipdf.valixis.tech/icon.png">
   <link rel="icon" href="/icon.png">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/landing.css">
 </head>
-<body>
+<body class="landing-v2">
   <header class="site-header">
     <div class="scroll-progress" aria-hidden="true"></div>
     <div class="header-inner">
       <a class="brand" href="/"><img src="/icon.png" alt=""><span>AI PDF Toolkit<small>BY VALIXIS</small></span></a>
       <nav aria-label="Primary">
         <a href="#features">Features</a>
-        <a href="#suite">All 24 Tools</a>
         <a href="#how">How it works</a>
+        <a href="#suite">All 24 Tools</a>
         <a href="#privacy">Privacy</a>
       </nav>
       <div class="header-actions">
         <a class="button small" href="/app.html">Open workspace ↗</a>
-        <button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light mode</button>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode">☾ Dark mode</button>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="hero-text" data-parallax="-0.04">
-        <div class="eyebrow">✦ MINIMAL STUDIO · 24 CLIENT-SIDE TOOLS</div>
-        <h1>Everything your PDF needs.<br><em>Nothing in your way.</em></h1>
-        <p>A fast, privacy-first PDF SaaS studio in your browser. Merge, split, compress, sign, fill forms, and analyze documents with AI — without uploading private files to random servers.</p>
-        <div class="actions">
-          <a class="button" href="/app.html">Start with a PDF ↗</a>
-          <a class="button ghost" href="https://play.google.com/store/apps/details?id=com.valixis.aipdf" target="_blank" rel="noopener">Get Android App ↗</a>
-        </div>
-        <div class="trust">
-          <span>✦ Zero account required</span>
-          <span>◇ 100% browser-local PDF engine</span>
-          <span>◎ Instant downloads</span>
-        </div>
-      </div>
+    <!-- Band 1: Hero with Oversized Type & True CSS 3D Extruded Document -->
+    <section class="lp-band lp-hero-band" id="features">
+      <div class="lp-grid-bg" aria-hidden="true"></div>
+      <div class="lp-light-cone" aria-hidden="true"></div>
+      <div class="lp-rim-glow" aria-hidden="true"></div>
+      <div class="lp-ghost-word" data-ghost-speed="0.06" aria-hidden="true">PDF</div>
 
-      <div class="hero-art" aria-hidden="true">
-        <div class="orb" data-parallax="0.16" data-parallax-mouse="-0.45"></div>
-        <div class="art-card art-top" data-parallax="-0.14" data-parallax-mouse="0.55">
-          <span class="material-symbols-rounded">&#xE415;</span>
-          <div><b>Contract_Signed.pdf</b><small>Processed locally · 1.2 MB</small></div>
-          <strong>✓</strong>
-        </div>
-        <div class="art-main" data-parallax="0.08" data-parallax-mouse="0.3" data-parallax-tilt="1">
-          <img src="/icon.png" alt="">
-          <b>Minimal PDF Studio</b>
-          <span>24 tools aligned in one workspace.</span>
-          <div class="chips">
-            <i>Merge</i>
-            <i>Sign</i>
-            <i>Compress</i>
-            <i>✦ AI</i>
+      <div class="lp-inner lp-hero-grid">
+        <div class="lp-hero-copy">
+          <div class="lp-eyebrow lp-eyebrow-coral">✦ 24 CLIENT-SIDE TOOLS · 100% FREE</div>
+          <h1 class="lp-display-xl">
+            PDF power.<br>
+            <span class="lp-accent-gradient">Unlocked.</span>
+          </h1>
+          <p class="lp-lead">
+            A bold, privacy-first PDF &amp; AI studio that runs straight inside your browser. Merge, split, compress, sign, redact, compare, and chat with documents using live AI — zero paywalls, zero sign-ups, zero server uploads.
+          </p>
+          <div class="lp-hero-actions">
+            <a class="lp-btn lp-btn-primary btn-magnetic" href="/app.html">Open Free Studio ↗</a>
+            <a class="lp-btn lp-btn-outline" href="/tools/chat/">Try AI PDF Chat ✦</a>
+          </div>
+          <div class="lp-trust-row">
+            <span><i></i>Zero accounts</span>
+            <span><i></i>₹0 forever</span>
+            <span><i></i>100% on-device PDF engine</span>
           </div>
         </div>
-        <div class="art-card art-bottom" data-parallax="-0.11" data-parallax-mouse="-0.4">
-          <span class="material-symbols-rounded">&#xF013;</span>
-          <div><b>Zero Server Uploads</b><small>Bytes never leave your device</small></div>
+
+        <div class="doc3d-stage" aria-hidden="true">
+          <div class="doc3d-floor-shadow"></div>
+          <div class="doc3d-rig">
+            <!-- Stacked depth sheets -->
+            <div class="doc3d-sheet doc3d-back-2"></div>
+            <div class="doc3d-sheet doc3d-back-1"></div>
+
+            <!-- Extruded hero PDF slab -->
+            <div class="doc3d-sheet doc3d-front">
+              <div class="doc3d-edge-right"></div>
+              <div class="doc3d-edge-bottom"></div>
+              <div class="doc3d-sheen"></div>
+              <div class="doc3d-scan-beam"></div>
+
+              <div class="doc3d-header">
+                <div class="doc3d-brand-row">
+                  <img src="/icon.png" alt="">
+                  <div>
+                    <b>Launch_Agreement.pdf</b>
+                    <small>Local WebAssembly · 4 pages</small>
+                  </div>
+                </div>
+                <span class="doc3d-pill-pdf">PDF</span>
+              </div>
+
+              <div class="doc3d-title-block">
+                <strong>Executive Brief &amp; Terms</strong>
+                <div class="doc3d-lines">
+                  <i class="accent"></i>
+                  <i class="mid"></i>
+                  <i></i>
+                  <i class="short"></i>
+                  <i class="mid"></i>
+                </div>
+              </div>
+
+              <div class="doc3d-metrics">
+                <div>
+                  <b>-68%</b>
+                  <span>Compressed locally</span>
+                </div>
+                <div>
+                  <b>AI ✦</b>
+                  <span>Ready to chat</span>
+                </div>
+              </div>
+
+              <div class="doc3d-sig-row">
+                <span>Authorized E-Signature</span>
+                <svg class="doc3d-sig-svg" viewBox="0 0 120 34" fill="none">
+                  <path d="M6 25C16 7 24 7 26 22C28 31 39 8 46 18C51 25 60 12 68 20C74 26 83 14 91 19C98 23 108 17 114 14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Floating 3D depth callouts -->
+            <div class="doc3d-float doc3d-float-1 mint">
+              <span class="material-symbols-rounded">&#xF013;</span>
+              <div><b>0% Uploaded</b><small>Bytes stay on device</small></div>
+            </div>
+            <div class="doc3d-float doc3d-float-2 violet">
+              <span class="material-symbols-rounded">&#xE65F;</span>
+              <div><b>12 AI Actions</b><small>Merge, rotate, brief &amp; chat</small></div>
+            </div>
+            <div class="doc3d-float doc3d-float-3">
+              <span class="material-symbols-rounded">&#xE415;</span>
+              <div><b>Signed &amp; Locked</b><small>AES encryption local</small></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="numbers" data-parallax="-0.03">
-      <div><b>24</b><span>PDF &amp; AI tools</span></div>
-      <div><b>0</b><span>accounts or paywalls</span></div>
-      <div><b>100%</b><span>client-side processing</span></div>
-    </section>
-
-    <section class="section" id="features">
-      <div class="section-head">
-        <div class="eyebrow">DESIGNED LIKE A MODERN STUDIO</div>
-        <h2>One SaaS workspace. Every document workflow.</h2>
-      </div>
-      <div class="features">
-        <article class="feature violet" data-parallax="0.03"><span class="material-symbols-rounded">&#xF0C1;</span><h3>Convert anything</h3><p>Images, plain text, Markdown, and HTML into crisp PDFs. Export pages to PNG or extract clean text.</p></article>
-        <article class="feature blue" data-parallax="-0.03"><span class="material-symbols-rounded">&#xE66B;</span><h3>Stay organized</h3><p>Merge, split, rotate, reorder pages, and compress documents with live page-by-page previews.</p></article>
-        <article class="feature rose" data-parallax="0.03"><span class="material-symbols-rounded">&#xE746;</span><h3>Sign &amp; edit</h3><p>Draw reusable signatures, stamp contracts, fill interactive forms, redact sensitive data, and watermark.</p></article>
-        <article class="feature mint" data-parallax="-0.03"><span class="material-symbols-rounded">&#xE65F;</span><h3>Understand faster</h3><p>Use optional AI to summarize long reports, chat with PDFs, and refine drafts — only when you consent.</p></article>
-      </div>
-    </section>
-
-    <section class="section" id="suite">
-      <div class="section-head-row">
-        <div>
-          <div class="eyebrow">COMPLETE TOOLKIT</div>
-          <h2>Jump straight into any tool.</h2>
+    <!-- Band 2: Signal Coral Impact Marquee & Oversized Stats -->
+    <section class="lp-band lp-coral-band">
+      <div class="lp-marquee" aria-hidden="true">
+        <div class="lp-marquee-track">
+          <span>24 PDF &amp; AI Tools <i>✦</i> Zero Paywalls <i>✦</i> ₹0 Forever <i>✦</i> Private &amp; Local <i>✦</i> AI Merge &amp; Compare <i>✦</i></span>
+          <span>24 PDF &amp; AI Tools <i>✦</i> Zero Paywalls <i>✦</i> ₹0 Forever <i>✦</i> Private &amp; Local <i>✦</i> AI Merge &amp; Compare <i>✦</i></span>
         </div>
-        <a class="text-link" href="/app.html">Open full studio ↗</a>
       </div>
-      <div class="suite-grid">
-        <a class="suite-card" href="/tools/merge/"><b>Organize</b><h3>Merge &amp; Split PDFs</h3><p>Combine multiple files or extract exact page ranges in seconds.</p><span>Open tool →</span></a>
-        <a class="suite-card" href="/tools/compress/"><b>Optimize</b><h3>Compress &amp; Protect</h3><p>Shrink large PDFs or lock sensitive documents with AES encryption.</p><span>Open tool →</span></a>
-        <a class="suite-card" href="/tools/sign/"><b>E-Sign</b><h3>Sign, Stamp &amp; Form Fill</h3><p>Place crisp vector signatures and complete interactive PDF forms.</p><span>Open tool →</span></a>
-        <a class="suite-card" href="/tools/editor/"><b>Annotate</b><h3>Visual PDF Editor &amp; Redact</h3><p>Add notes, permanently blackout sensitive lines, or watermark pages.</p><span>Open tool →</span></a>
-        <a class="suite-card" href="/tools/images/"><b>Convert</b><h3>Images, Markdown &amp; HTML</h3><p>Turn gallery photos, docs, or web markup into print-ready PDFs.</p><span>Open tool →</span></a>
-        <a class="suite-card" href="/tools/summary/"><b>AI Studio</b><h3>AI Summarize &amp; PDF Chat</h3><p>Extract executive briefs, action items, and answers from any PDF.</p><span>Open tool →</span></a>
+      <div class="lp-inner lp-stats-grid">
+        <div class="lp-stat lp-reveal"><b>24</b><span>Browser-local PDF &amp; AI tools</span></div>
+        <div class="lp-stat lp-reveal"><b>₹0</b><span>Cost — not even one rupee</span></div>
+        <div class="lp-stat lp-reveal"><b>12</b><span>Live AI actions right in chat</span></div>
+        <div class="lp-stat lp-reveal"><b>0%</b><span>PDF files uploaded to servers</span></div>
       </div>
     </section>
 
-    <section class="section steps" id="how">
-      <div class="eyebrow">SIMPLE BY DESIGN</div>
-      <h2>From file to finished in three steps.</h2>
-      <div class="step-grid">
-        <article><span>01</span><h3>Pick a tool</h3><p>Launch any of the 24 tools from the aligned SaaS workspace — no signup wall.</p></article>
-        <article><span>02</span><h3>Edit locally</h3><p>Preview pages, arrange order, sign, or compress directly inside your browser.</p></article>
-        <article><span>03</span><h3>Save instantly</h3><p>Download your finished PDF straight to your device in one click.</p></article>
+    <!-- Band 3: Scroll-Exploded 3D Document Layers -->
+    <section class="lp-band lp-indigo-band" id="how">
+      <div class="lp-ghost-word" data-ghost-speed="-0.08" aria-hidden="true">LAYERS</div>
+      <div class="lp-inner lp-explode-grid">
+        <div class="lp-explode-copy lp-reveal">
+          <div class="lp-eyebrow lp-eyebrow-indigo">DEPTH ARCHITECTURE</div>
+          <h2 class="lp-display-lg">Four layers.<br>One fast engine.</h2>
+          <p class="lp-sub">Scroll to separate the stack. Every edit, signature, redaction, and page operation executes locally — while optional AI turns plain commands into real document actions.</p>
+          <div class="lp-layer-list">
+            <div class="lp-layer-item">
+              <span class="lp-layer-num">01</span>
+              <div><b>Core PDF Binary</b><span>WebAssembly &amp; PDF.js open up to 50 MB / 500 pages right in memory.</span></div>
+            </div>
+            <div class="lp-layer-item">
+              <span class="lp-layer-num">02</span>
+              <div><b>Edit, Sign &amp; Organize</b><span>Reorder, rotate, merge, split, fill forms, watermark, and stamp cleanly.</span></div>
+            </div>
+            <div class="lp-layer-item">
+              <span class="lp-layer-num">03</span>
+              <div><b>Live AI Action Layer</b><span>Ask questions, compare multiple PDFs, or run 12 real tool calls in chat.</span></div>
+            </div>
+            <div class="lp-layer-item">
+              <span class="lp-layer-num">04</span>
+              <div><b>Privacy Lock Shell</b><span>AES encryption &amp; permanent redaction applied before instant download.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="explode-stage" aria-hidden="true">
+          <div class="explode-stack">
+            <div class="explode-plane ep-1">
+              <small>Layer 01 · Local Bytes</small>
+              <strong>Raw PDF Engine</strong>
+              <div class="mini-bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="explode-plane ep-2">
+              <small>Layer 02 · Studio Tools</small>
+              <strong>Edit, Merge &amp; Sign</strong>
+              <div class="mini-bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="explode-plane ep-3">
+              <small>Layer 03 · Opt-In Gemini</small>
+              <strong>AI Chat &amp; Actions ✦</strong>
+              <div class="mini-bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="explode-plane ep-4">
+              <small>Layer 04 · Zero Uploads</small>
+              <strong>Private &amp; Encrypted</strong>
+              <div class="mini-bars"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="privacy" id="privacy" data-parallax="-0.03">
-      <div>
-        <div class="eyebrow">BUILT AROUND YOUR PRIVACY</div>
-        <h2>Your documents belong to you.</h2>
-        <p>Core PDF tools process bytes 100% locally in your browser using WebAssembly and PDF.js. Optional AI tools send extracted text only after your explicit consent.</p>
+    <!-- Band 4: Asymmetric Colour-Blocked Bento Toolkit -->
+    <section class="lp-band lp-bento-band" id="suite">
+      <div class="lp-inner">
+        <div class="lp-bento-head lp-reveal">
+          <div>
+            <div class="lp-eyebrow lp-eyebrow-coral">COMPLETE TOOLKIT</div>
+            <h2 class="lp-display-lg" style="margin-bottom:0">Jump into any tool.</h2>
+          </div>
+          <a class="lp-btn lp-btn-outline" href="/app.html">View all 24 tools ↗</a>
+        </div>
+
+        <div class="lp-bento-grid">
+          <a class="lp-bento-card lp-span-7 lp-bento-hero-coral lp-reveal" href="/tools/chat/">
+            <span class="material-symbols-rounded">&#xE65F;</span>
+            <b>AI Agent Studio</b>
+            <h3>Chat, Compare &amp; Command Your PDFs</h3>
+            <p>Attach one or multiple PDFs to ask questions, compare differences, or run 12 real local actions (merge, rotate, watermark, compress, extract, protect) directly from chat.</p>
+            <span class="lp-bento-link">Launch AI PDF Chat →</span>
+          </a>
+
+          <a class="lp-bento-card lp-span-5 lp-bento-hero-indigo lp-reveal" href="/tools/summary/">
+            <span class="material-symbols-rounded">&#xE873;</span>
+            <b>Executive Briefing</b>
+            <h3>AI Summarizer &amp; Refine</h3>
+            <p>Turn dense reports into crisp action briefs, polish rough drafts, or generate new styled PDFs from notes — free after explicit consent.</p>
+            <span class="lp-bento-link">Open AI Summarizer →</span>
+          </a>
+
+          <a class="lp-bento-card lp-span-4 lp-reveal" style="--card-accent:#7C3AED" href="/tools/merge/">
+            <span class="material-symbols-rounded">&#xE66B;</span>
+            <b>Organize</b>
+            <h3>Merge, Split &amp; Reorder</h3>
+            <p>Combine PDFs, extract page ranges, rotate, and rearrange with live previews.</p>
+            <span class="lp-bento-link">Open tool →</span>
+          </a>
+
+          <a class="lp-bento-card lp-span-4 lp-reveal" style="--card-accent:#0EA5E9" href="/tools/sign/">
+            <span class="material-symbols-rounded">&#xE746;</span>
+            <b>E-Sign &amp; Forms</b>
+            <h3>Sign, Stamp &amp; Fill</h3>
+            <p>Draw vector signatures, stamp contracts, and fill interactive PDF forms locally.</p>
+            <span class="lp-bento-link">Open tool →</span>
+          </a>
+
+          <a class="lp-bento-card lp-span-4 lp-reveal" style="--card-accent:#10B981" href="/tools/compress/">
+            <span class="material-symbols-rounded">&#xE415;</span>
+            <b>Optimize &amp; Convert</b>
+            <h3>Compress, Redact &amp; Export</h3>
+            <p>Shrink files, permanently blackout sensitive text, password-lock, or convert images, Markdown &amp; HTML.</p>
+            <span class="lp-bento-link">Open tool →</span>
+          </a>
+        </div>
       </div>
-      <span class="material-symbols-rounded">&#xF686;</span>
     </section>
 
-    <section class="cta">
-      <h2>Ready to get something done?</h2>
-      <p>Open the web studio or take AI PDF Toolkit offline on Android.</p>
-      <div class="actions cta-actions">
-        <a class="button" href="/app.html">Open AI PDF Toolkit ↗</a>
-        <a class="button ghost" href="https://play.google.com/store/apps/details?id=com.valixis.aipdf" target="_blank" rel="noopener">Get Android App ↗</a>
+    <!-- Band 5: Deep Emerald 3D Privacy Vault -->
+    <section class="lp-band lp-emerald-band" id="privacy">
+      <div class="lp-ghost-word" data-ghost-speed="0.07" aria-hidden="true">0%</div>
+      <div class="lp-inner lp-vault-grid">
+        <div class="lp-vault-copy lp-reveal">
+          <div class="lp-eyebrow lp-eyebrow-mint">PRIVACY BY ARCHITECTURE</div>
+          <h2 class="lp-display-lg">Yours.<br>Only yours.</h2>
+          <p class="lp-sub">
+            All 20 core PDF tools execute bytes strictly inside your browser using WebAssembly and PDF.js. Optional AI sends extracted text only when you explicitly check consent — never raw PDF files, and zero API keys ever touch your browser.
+          </p>
+          <div class="lp-vault-pills">
+            <span>0% file uploads</span>
+            <span>No tracking cookies</span>
+            <span>No accounts required</span>
+            <span>Open-source local engines</span>
+          </div>
+          <a class="lp-btn lp-btn-outline-light" href="/privacy.html" target="_blank" rel="noopener">Read the full data policy ↗</a>
+        </div>
+
+        <div class="vault-3d-stage" aria-hidden="true">
+          <div class="vault-ring"></div>
+          <div class="vault-ring r2"></div>
+          <div class="vault-core">
+            <span class="material-symbols-rounded">&#xF686;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 6: Cinematic Obsidian Finale CTA -->
+    <section class="lp-band lp-cta-band">
+      <div class="lp-light-cone" aria-hidden="true"></div>
+      <div class="lp-inner lp-reveal">
+        <div class="lp-eyebrow lp-eyebrow-light">LIVE RIGHT NOW · ₹0</div>
+        <h2 class="lp-display-xl" style="color:#FFFFFF">
+          Start free.<br>
+          <span class="lp-accent-gradient">Never pay per click.</span>
+        </h2>
+        <p>Launch the full 24-tool studio in your browser right now, or take it offline with the companion Android app.</p>
+        <div class="lp-hero-actions">
+          <a class="lp-btn lp-btn-primary btn-magnetic" href="/app.html">Launch AI PDF Toolkit ↗</a>
+          <a class="lp-btn lp-btn-outline-light" href="https://play.google.com/store/apps/details?id=com.valixis.aipdf" target="_blank" rel="noopener">Get Android App ↗</a>
+        </div>
       </div>
     </section>
   </main>

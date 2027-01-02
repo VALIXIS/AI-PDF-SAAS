@@ -3,41 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0B0B0E">
+  <meta name="theme-color" content="#F8F6F1">
   <meta name="description" content="Privacy Policy for AI PDF Toolkit by VALIXIS — 100% local browser PDF processing, zero file uploads, no accounts, and explicit opt-in AI.">
   <title>Privacy Policy — AI PDF Toolkit by VALIXIS</title>
   <link rel="icon" href="/icon.png">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/landing.css">
   <style>
-    .policy-shell{max-width:920px;margin:0 auto;padding:56px 24px 80px}
-    .policy-hero{margin-bottom:36px}
-    .policy-hero h1{margin:10px 0 14px;line-height:1.12}
-    .policy-meta{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:700;margin-top:10px}
-    .policy-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:30px 0 40px}
-    .policy-stat{padding:20px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center}
-    .policy-stat b{display:block;font-family:Manrope,sans-serif;font-size:28px;color:var(--accent);letter-spacing:-.03em}
-    .policy-stat span{display:block;font-size:12px;color:var(--muted);margin-top:4px;font-weight:600}
-    .policy-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);margin:26px 0 38px}
+    .policy-shell{max-width:940px;margin:0 auto;padding:56px 24px 88px}
+    .policy-meta{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:var(--lp-surface);border:1px solid var(--lp-line);color:var(--lp-muted);font-size:12px;font-weight:700}
+    .policy-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 42px}
+    .policy-stat{padding:22px 18px;border-radius:18px;background:var(--lp-surface);border:1px solid var(--lp-line);text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.05)}
+    .policy-stat b{display:block;font-family:Manrope,sans-serif;font-size:32px;color:var(--lp-coral);letter-spacing:-.04em}
+    .policy-stat span{display:block;font-size:12px;color:var(--lp-muted);margin-top:4px;font-weight:700}
+    .policy-table-wrap{overflow-x:auto;border:1px solid var(--lp-line);border-radius:18px;background:var(--lp-surface);margin:14px 0 42px;box-shadow:0 10px 28px rgba(0,0,0,.05)}
     .policy-table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
-    .policy-table th,.policy-table td{padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+    .policy-table th,.policy-table td{padding:15px 18px;border-bottom:1px solid var(--lp-line);vertical-align:top}
     .policy-table tr:last-child td{border-bottom:0}
-    .policy-table th{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800}
+    .policy-table th{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--lp-muted);font-weight:800}
     .badge-local,.badge-optin{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
     .badge-local{background:rgba(16,185,129,.14);color:#10b981;border:1px solid rgba(16,185,129,.35)}
-    .badge-optin{background:rgba(255,107,74,.14);color:var(--accent);border:1px solid rgba(255,107,74,.35)}
+    .badge-optin{background:rgba(255,90,54,.14);color:var(--lp-coral);border:1px solid rgba(255,90,54,.35)}
     .policy-sections{display:grid;gap:18px}
-    .policy-card{padding:26px 28px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
-    .policy-card .num{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--accent);margin-bottom:8px;display:block}
-    .policy-card h2{font-family:Manrope,sans-serif;font-size:20px;margin:0 0 10px;letter-spacing:-.02em}
-    .policy-card p,.policy-card li{color:var(--muted);font-size:14.5px;line-height:1.7;margin:0}
+    .policy-card{padding:28px 30px;border-radius:20px;background:var(--lp-surface);border:1px solid var(--lp-line);box-shadow:0 10px 26px rgba(0,0,0,.04)}
+    .policy-card .num{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--lp-coral);margin-bottom:8px;display:block}
+    .policy-card h2{font-family:Manrope,sans-serif;font-size:21px;margin:0 0 10px;letter-spacing:-.025em}
+    .policy-card p,.policy-card li{color:var(--lp-muted);font-size:14.5px;line-height:1.72;margin:0}
     .policy-card ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
-    .policy-contact{margin-top:34px;padding:28px;border-radius:18px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 6%,var(--card));display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-    .policy-contact h2{margin:0 0 6px;font-size:19px}
-    .policy-contact p{margin:0;color:var(--muted);font-size:14px}
+    .policy-contact{margin-top:36px;padding:32px;border-radius:22px;background:linear-gradient(135deg,#04211B,#06382E);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .policy-contact h2{margin:0 0 6px;font-family:Manrope,sans-serif;font-size:22px}
+    .policy-contact p{margin:0;color:#A7DFCE;font-size:14.5px}
     @media(max-width:720px){.policy-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.policy-card{padding:22px 20px}}
   </style>
 </head>
-<body>
+<body class="landing-v2">
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/"><img src="/icon.png" alt=""><span>AI PDF Toolkit<small>BY VALIXIS</small></span></a>
@@ -48,21 +47,22 @@
       </nav>
       <div class="header-actions">
         <a class="button small" href="/app.html">Open workspace ↗</a>
-        <button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light mode</button>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode">☾ Dark mode</button>
       </div>
     </div>
   </header>
 
-  <main class="policy-shell">
-    <section class="policy-hero">
-      <div class="eyebrow">VALIXIS PRIVACY &amp; DATA POLICY</div>
-      <h1>Your documents stay yours. Always.</h1>
-      <p style="color:var(--muted);font-size:17px;line-height:1.65;max-width:720px;margin:0">
-        AI PDF Toolkit is built and operated by <strong>VALIXIS</strong> with a strict local-first architecture. We do not require accounts, do not sell data, do not run ad trackers, and never upload your PDF files for core editing tools.
-      </p>
-      <div class="policy-meta">Last updated: December 29, 2026 · Version 2.0</div>
-    </section>
+  <section class="lp-band lp-privacy-hero">
+    <div class="lp-ghost-word" aria-hidden="true" style="top:-20px;right:-20px;color:rgba(52,211,153,.08)">LOCKED</div>
+    <div class="lp-inner">
+      <div class="lp-eyebrow lp-eyebrow-mint">VALIXIS PRIVACY &amp; DATA POLICY</div>
+      <h1>Your documents stay yours.<br>Always.</h1>
+      <p>AI PDF Toolkit is built by <strong>VALIXIS</strong> with a strict local-first architecture. Zero accounts, zero data selling, zero ad trackers, and zero uploads of your core PDF files.</p>
+      <div class="policy-meta">Last updated: January 2, 2027 · Version 2.1</div>
+    </div>
+  </section>
 
+  <main class="policy-shell">
     <section class="policy-stats" aria-label="Privacy highlights">
       <div class="policy-stat"><b>0%</b><span>PDF file uploads</span></div>
       <div class="policy-stat"><b>0</b><span>Accounts or sign-ups</span></div>
@@ -71,7 +71,7 @@
     </section>
 
     <section aria-label="Data handling summary">
-      <div class="eyebrow" style="margin-bottom:10px">AT A GLANCE</div>
+      <div class="lp-eyebrow lp-eyebrow-coral">AT A GLANCE</div>
       <div class="policy-table-wrap">
         <table class="policy-table">
           <thead>
@@ -119,7 +119,7 @@
         <h2>Explicit Consent, Text-Only Transmission</h2>
         <p>The <strong>4 optional AI tools</strong> (Chat with PDF, AI Summarizer, AI Refine, and AI to PDF) are completely off until you check the consent box and submit a request:</p>
         <ul>
-          <li>Only the text you enter or extracted selectable text (up to 29,500 characters) and your question (up to 1,000 characters) are transmitted over HTTPS through the <strong>Valixis AI Proxy</strong>.</li>
+          <li>Only the text you enter or extracted selectable text and your question are transmitted over HTTPS through the <strong>Valixis AI Proxy</strong>.</li>
           <li>Your raw PDF file, embedded images, signatures, and metadata are <strong>never sent</strong>.</li>
           <li>VALIXIS does <strong>not</strong> log, store, sell, or train models on your prompts or responses.</li>
           <li>Requests are forwarded to our AI inference provider (Google Gemini API) solely to generate your answer. Avoid submitting sensitive government IDs, banking credentials, or confidential legal secrets to any online AI feature.</li>
@@ -147,22 +147,16 @@
           <li><strong>Fair-use protection:</strong> Temporary anonymous rate limits keep the free AI tools available for everyone without building user profiles.</li>
         </ul>
       </article>
-
-      <article class="policy-card">
-        <span class="num">05 · ANDROID APP</span>
-        <h2>Same Local-First Commitment on Mobile</h2>
-        <p>The <a class="text-link" href="https://play.google.com/store/apps/details?id=com.valixis.aipdf" target="_blank" rel="noopener">AI PDF Toolkit Android app ↗</a> follows the same privacy-first design: core PDF editing, scanning, merging, signing, and local document history remain on your device, with AI features strictly optional.</p>
-      </article>
     </div>
 
     <section class="policy-contact">
       <div>
         <h2>Questions or privacy requests?</h2>
-        <p>Reach the VALIXIS team anytime via <a class="text-link" href="https://valixis.tech" target="_blank" rel="noopener">valixis.tech ↗</a>.</p>
+        <p>Reach the VALIXIS team anytime via <a style="color:#6EE7B7;font-weight:700;text-decoration:underline" href="https://valixis.tech" target="_blank" rel="noopener">valixis.tech ↗</a>.</p>
       </div>
-      <div class="actions" style="margin:0">
-        <a class="button" href="/app.html">Open AI PDF Studio ↗</a>
-        <a class="button ghost" href="/">Back to Home</a>
+      <div class="lp-hero-actions" style="margin:0">
+        <a class="lp-btn lp-btn-primary" href="/app.html">Open AI PDF Studio ↗</a>
+        <a class="lp-btn lp-btn-outline-light" href="/">Back to Home</a>
       </div>
     </section>
   </main>
