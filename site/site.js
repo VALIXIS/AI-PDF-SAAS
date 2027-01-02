@@ -39,16 +39,11 @@ const progressBar = document.querySelector('.scroll-progress');
 const body = document.body;
 
 if (!prefersReduced) {
-  const heroStage = document.querySelector('.doc3d-stage');
   const explodeBand = document.querySelector('.lp-indigo-band');
   const ghostWords = [...document.querySelectorAll('[data-ghost-speed]')];
   const bentoCards = [...document.querySelectorAll('.lp-bento-card,.suite-card,.feature')];
   const magnetics = [...document.querySelectorAll('.btn-magnetic')];
 
-  let targetPx = 0;
-  let targetPy = 0;
-  let currentPx = 0;
-  let currentPy = 0;
   let currentExplode = 0.25;
   let targetExplode = 0.25;
   let rafId = 0;
@@ -78,20 +73,10 @@ if (!prefersReduced) {
   };
 
   const tick = () => {
-    currentPx += (targetPx - currentPx) * 0.12;
-    currentPy += (targetPy - currentPy) * 0.12;
     currentExplode += (targetExplode - currentExplode) * 0.1;
-
-    body.style.setProperty('--pointer-x', currentPx.toFixed(2));
-    body.style.setProperty('--pointer-y', currentPy.toFixed(2));
     body.style.setProperty('--lp-explode', currentExplode.toFixed(3));
 
-    const moving =
-      Math.abs(targetPx - currentPx) > 0.05 ||
-      Math.abs(targetPy - currentPy) > 0.05 ||
-      Math.abs(targetExplode - currentExplode) > 0.004;
-
-    if (moving) {
+    if (Math.abs(targetExplode - currentExplode) > 0.004) {
       rafId = requestAnimationFrame(tick);
     } else {
       rafId = 0;
@@ -112,14 +97,6 @@ if (!prefersReduced) {
     updateScrollTargets();
     schedule();
   }, { passive: true });
-
-  if (heroStage) {
-    window.addEventListener('pointermove', e => {
-      targetPx = ((e.clientX / Math.max(1, window.innerWidth)) - 0.5) * 24;
-      targetPy = ((e.clientY / Math.max(1, window.innerHeight)) - 0.5) * 18;
-      schedule();
-    }, { passive: true });
-  }
 
   for (const card of bentoCards) {
     card.addEventListener('pointermove', e => {

@@ -234,41 +234,118 @@ body.landing-v2 .lp-btn-outline-light:hover {
   50% { transform: scale(1.08) translate3d(-18px, 14px, 0); opacity: 1; }
 }
 
-/* ---------- Band 1: Hero with 3D Document Product Render ---------- */
+/* ---------- Band 1: Full-Screen Centered Hero — Text Behind Static Front-Facing PDF ---------- */
 .lp-hero-band {
-  padding: 68px 0 96px;
+  min-height: calc(100svh - 72px);
+  padding: 24px 0 36px;
   background: var(--lp-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
-.lp-hero-band .lp-ghost-word {
-  top: 24px;
-  left: -20px;
-  color: color-mix(in srgb, var(--lp-ink) 4.2%, transparent);
+.lp-hero-band .lp-light-cone {
+  top: 50%;
+  left: 50%;
+  right: auto;
+  width: 980px;
+  height: 980px;
+  transform: translate(-50%, -54%);
+  animation: none;
 }
-:root[data-theme="dark"] .lp-hero-band .lp-ghost-word {
-  color: rgba(255, 255, 255, 0.032);
+.lp-hero-band .lp-rim-glow {
+  bottom: -180px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+  height: 460px;
 }
-.lp-hero-grid {
-  display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
+.lp-hero-band .lp-grid-bg {
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 48%, #000 18%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 48%, #000 18%, transparent 82%);
+}
+.lp-poster-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 44px;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: calc(100svh - 136px);
 }
-.lp-hero-copy p.lp-lead {
-  font-size: clamp(16px, 1.45vw, 19.5px);
-  line-height: 1.62;
+.lp-poster-top {
+  display: flex;
+  justify-content: center;
+  z-index: 3;
+}
+.lp-poster-stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: clamp(390px, 56svh, 540px);
+}
+/* Monumental full-screen typography layered BEHIND the front-facing PDF */
+.lp-poster-type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+.lp-poster-line {
+  display: block;
+  width: 100%;
+  font: 800 clamp(62px, 13.6vw, 208px)/0.88 'Manrope', sans-serif;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  color: var(--lp-ink);
+  text-transform: uppercase;
+}
+:root[data-theme="dark"] .lp-poster-line {
+  color: #FFFFFF;
+}
+.lp-poster-line.lp-accent-gradient,
+:root[data-theme="dark"] .lp-poster-line.lp-accent-gradient {
+  color: transparent;
+}
+.lp-poster-bottom {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 720px;
+}
+.lp-poster-bottom p.lp-lead {
+  font-size: clamp(14.5px, 1.25vw, 17px);
+  line-height: 1.55;
   color: var(--lp-muted);
-  max-width: 560px;
-  margin: 0 0 32px;
+  margin: 0 0 18px;
 }
 .lp-hero-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 14px;
-  margin-bottom: 28px;
+  margin-bottom: 16px;
 }
 .lp-trust-row {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 18px;
   font: 700 12.5px/1 'DM Sans', sans-serif;
   color: var(--lp-muted);
@@ -287,140 +364,103 @@ body.landing-v2 .lp-btn-outline-light:hover {
   box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
 }
 
-/* True CSS 3D Extruded Document Stage */
+/* Centered, static, front-facing PDF stack (no tilt, no mouse movement) */
 .doc3d-stage {
   position: relative;
-  height: 540px;
+  z-index: 2;
+  width: 100%;
   display: grid;
   place-items: center;
-  perspective: 1600px;
+  perspective: none;
 }
 .doc3d-floor-shadow {
   position: absolute;
-  bottom: 26px;
+  bottom: -24px;
   width: 340px;
-  height: 64px;
+  height: 52px;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(14, 15, 20, 0.34) 0%, transparent 72%);
-  filter: blur(18px);
-  transform: scaleX(calc(1 + var(--pointer-x) * 0.008));
+  background: radial-gradient(ellipse, rgba(14, 15, 20, 0.36) 0%, transparent 72%);
+  filter: blur(22px);
   pointer-events: none;
 }
 :root[data-theme="dark"] .doc3d-floor-shadow {
-  background: radial-gradient(ellipse, rgba(255, 107, 74, 0.32) 0%, rgba(109, 74, 255, 0.16) 44%, transparent 72%);
+  background: radial-gradient(ellipse, rgba(255, 107, 74, 0.36) 0%, rgba(109, 74, 255, 0.22) 48%, transparent 74%);
 }
-.doc3d-rig {
+.doc3d-rig,
+.doc3d-static {
   position: relative;
-  width: 320px;
-  height: 416px;
-  transform-style: preserve-3d;
-  transform:
-    rotateX(calc(12deg - var(--pointer-y) * 0.85deg))
-    rotateY(calc(-18deg + var(--pointer-x) * 1.15deg))
-    translate3d(calc(var(--pointer-x) * 0.6px), calc(var(--pointer-y) * 0.4px), 0);
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: doc3d-hover 7s ease-in-out infinite;
-}
-@keyframes doc3d-hover {
-  0%, 100% { margin-top: 0; }
-  50% { margin-top: -16px; }
+  width: clamp(276px, 22.8vw, 326px);
+  height: clamp(360px, 29.8vw, 424px);
+  transform: none !important;
+  animation: none !important;
+  margin-top: 0 !important;
 }
 
-/* Back stacked pages giving real physical 3D depth */
+/* Straight-centered back stacked sheets giving clean physical depth without tilting sideways */
 .doc3d-sheet {
   position: absolute;
   inset: 0;
-  border-radius: 20px;
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
+  border-radius: 22px;
 }
 .doc3d-back-2 {
-  background: linear-gradient(145deg, #271E54, #14102A);
-  border: 1px solid rgba(139, 92, 246, 0.38);
-  transform: translate3d(26px, 24px, -68px) rotateZ(7deg);
-  box-shadow: 0 30px 70px rgba(18, 14, 40, 0.4);
+  background: linear-gradient(155deg, #271E54, #14102A);
+  border: 1px solid rgba(139, 92, 246, 0.42);
+  transform: translate3d(0, 26px, 0) scale(0.91);
+  box-shadow: 0 28px 65px rgba(18, 14, 40, 0.32);
 }
 .doc3d-back-1 {
-  background: linear-gradient(145deg, #FF7B5C, #FF5A36);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  transform: translate3d(-22px, 14px, -34px) rotateZ(-6deg);
-  box-shadow: 0 26px 60px rgba(255, 90, 54, 0.35);
+  background: linear-gradient(155deg, #FF7B5C, #FF5A36);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  transform: translate3d(0, 14px, 0) scale(0.955);
+  box-shadow: 0 24px 55px rgba(255, 90, 54, 0.28);
 }
 
-/* Front hero extruded PDF slab */
+/* Front upright PDF facing straight toward the viewer */
 .doc3d-front {
   background: #FFFFFF;
   color: #111827;
-  border: 1px solid rgba(17, 24, 39, 0.09);
+  border: 1px solid rgba(17, 24, 39, 0.1);
   padding: 26px 24px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  transform: translateZ(0);
+  transform: none;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 34px 80px rgba(14, 15, 20, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 34px 90px rgba(14, 15, 20, 0.28),
+    0 12px 28px rgba(14, 15, 20, 0.12);
   overflow: hidden;
 }
 :root[data-theme="dark"] .doc3d-front {
-  background: linear-gradient(160deg, #1A1B27 0%, #11121A 100%);
+  background: linear-gradient(165deg, #191A26 0%, #0F1018 100%);
   color: #F8FAFC;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 40px 95px rgba(0, 0, 0, 0.68);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 42px 100px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
-/* Extruded right & bottom slab thickness edges */
-.doc3d-edge-right {
-  position: absolute;
-  top: 6px;
-  bottom: 6px;
-  right: -14px;
-  width: 14px;
-  background: linear-gradient(180deg, #D9DEE8, #B8C1D1);
-  border-radius: 0 4px 4px 0;
-  transform: rotateY(90deg) translateZ(-7px);
-  transform-origin: left center;
-}
-.doc3d-edge-bottom {
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: -14px;
-  height: 14px;
-  background: linear-gradient(90deg, #B8C1D1, #9EA8BB);
-  border-radius: 0 0 4px 4px;
-  transform: rotateX(-90deg) translateZ(-7px);
-  transform-origin: top center;
-}
-:root[data-theme="dark"] .doc3d-edge-right {
-  background: linear-gradient(180deg, #2D2F42, #1D1E2C);
-}
-:root[data-theme="dark"] .doc3d-edge-bottom {
-  background: linear-gradient(90deg, #1D1E2C, #151621);
-}
-
-/* Cinematic specular sheen + AI scan beam across the 3D PDF */
+/* Subtle static specular sheen (no mouse tracking) */
 .doc3d-sheen {
   position: absolute;
   inset: -40%;
   background: linear-gradient(
-    115deg,
-    transparent 35%,
-    rgba(255, 255, 255, 0.36) 49%,
-    rgba(255, 138, 101, 0.14) 55%,
+    120deg,
+    transparent 36%,
+    rgba(255, 255, 255, 0.32) 49%,
+    rgba(255, 138, 101, 0.1) 55%,
     transparent 68%
   );
-  transform: translate3d(calc(var(--pointer-x) * 4px), calc(var(--pointer-y) * 2px), 0);
+  transform: none;
   pointer-events: none;
 }
 :root[data-theme="dark"] .doc3d-sheen {
   background: linear-gradient(
-    115deg,
+    120deg,
     transparent 38%,
-    rgba(255, 255, 255, 0.11) 50%,
-    rgba(109, 74, 255, 0.14) 56%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(109, 74, 255, 0.12) 56%,
     transparent 68%
   );
 }
@@ -592,9 +632,9 @@ body.landing-v2 .lp-btn-outline-light:hover {
 .doc3d-float b { display: block; font: 800 12.5px/1.2 Manrope, sans-serif; }
 .doc3d-float small { display: block; font: 600 10.5px/1.2 'DM Sans', sans-serif; color: var(--lp-muted); }
 
-.doc3d-float-1 { top: -28px; right: -102px; transform: translateZ(66px); }
-.doc3d-float-2 { bottom: 108px; left: -146px; transform: translateZ(84px); }
-.doc3d-float-3 { bottom: -40px; right: -56px; transform: translateZ(52px); }
+.doc3d-float-1 { top: -22px; right: -158px; }
+.doc3d-float-2 { bottom: 112px; left: -178px; }
+.doc3d-float-3 { bottom: -18px; right: -162px; }
 
 /* ---------- Band 2: Vivid Signal Coral Impact Strip ---------- */
 .lp-coral-band {
@@ -1088,34 +1128,31 @@ body.landing-v2 .site-footer .footer-links a:hover {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
-  .lp-hero-grid,
   .lp-explode-grid,
   .lp-vault-grid {
     grid-template-columns: 1fr;
     text-align: center;
   }
-  .lp-hero-copy p.lp-lead,
   .lp-vault-copy p.lp-sub { margin-left: auto; margin-right: auto; }
-  .lp-hero-actions,
-  .lp-trust-row,
   .lp-vault-pills { justify-content: center; }
   .lp-layer-list { text-align: left; }
   .lp-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lp-span-7, .lp-span-5, .lp-span-4 { grid-column: span 6; }
-  .doc3d-float-1 { right: -14px; }
-  .doc3d-float-2 { left: -14px; }
+  .lp-poster-line { font-size: clamp(54px, 14vw, 136px); }
+  .doc3d-float-1 { right: -106px; }
+  .doc3d-float-2 { left: -118px; }
+  .doc3d-float-3 { right: -108px; }
 }
 @media (max-width: 680px) {
-  .lp-inner { padding: 0 20px; }
-  .lp-hero-band { padding: 44px 0 64px; }
-  .doc3d-stage { height: 420px; }
-  .doc3d-rig { width: 256px; height: 334px; transform: rotateX(10deg) rotateY(-12deg) scale(0.92); }
+  .lp-inner, .lp-poster-shell { padding: 0 20px; }
+  .lp-hero-band { min-height: auto; padding: 28px 0 44px; }
+  .lp-poster-shell { min-height: auto; gap: 20px; }
+  .lp-poster-stage { min-height: 360px; padding: 14px 0 26px; }
+  .lp-poster-line { font-size: clamp(46px, 14.5vw, 72px); }
+  .doc3d-rig, .doc3d-static { width: 274px; height: auto; min-height: 344px; }
+  .doc3d-front { position: relative; padding: 18px 16px; }
   .doc3d-pill-pdf { flex-shrink: 0; }
-  .doc3d-front { padding: 18px 16px; }
-  .doc3d-float { padding: 8px 12px; }
-  .doc3d-float-1 { top: -14px; right: -8px; }
-  .doc3d-float-2 { bottom: 18px; left: -10px; }
-  .doc3d-float-3 { display: none; }
+  .doc3d-float { display: none; }
   .explode-stage { height: 390px; }
   .explode-stack { width: 248px; height: 162px; }
   .lp-indigo-band, .lp-bento-band, .lp-emerald-band { padding: 72px 0; }
