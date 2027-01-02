@@ -752,42 +752,7 @@ body.landing-v2 .lp-btn-outline-light:hover {
 .lp-coral-band {
   background: var(--lp-coral);
   color: #0B0B0E;
-  padding: 28px 0 46px;
-}
-.lp-marquee {
-  overflow: hidden;
-  border-top: 2px solid rgba(11, 11, 14, 0.16);
-  border-bottom: 2px solid rgba(11, 11, 14, 0.16);
-  padding: 20px 0;
-  margin-bottom: 42px;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.lp-marquee:hover .lp-marquee-track {
-  animation-play-state: paused;
-}
-.lp-marquee-track {
-  display: flex;
-  gap: 48px;
-  width: max-content;
-  animation: lp-marquee-scroll 26s linear infinite;
-}
-.lp-marquee-track span {
-  font: 800 clamp(32px, 4.9vw, 64px)/1 'Manrope', sans-serif;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 48px;
-}
-.lp-marquee-track i {
-  font-style: normal;
-  opacity: 0.45;
-}
-@keyframes lp-marquee-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  padding: 44px 0;
 }
 .lp-stats-grid {
   display: grid;
@@ -1299,7 +1264,7 @@ body.landing-v2 .site-footer .footer-links a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-enter, .lp-enter-doc, .doc3d-rig, .doc3d-scan-beam, .doc3d-sig-svg path, .lp-marquee-track, .lp-light-cone, .vault-ring, .vault-core, .lp-accent-gradient {
+  .lp-enter, .lp-enter-doc, .doc3d-rig, .doc3d-scan-beam, .doc3d-sig-svg path, .lp-light-cone, .vault-ring, .vault-core, .lp-accent-gradient {
     animation: none !important;
   }
   .doc3d-sig-svg path { stroke-dashoffset: 0 !important; }

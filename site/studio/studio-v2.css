@@ -42,11 +42,12 @@ body.studio-v2 {
   --st-shadow-hover: 0 26px 58px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* ---------- Studio Header (Clean Translucent Bar) ---------- */
+/* ---------- Studio Header (Slim 56px Translucent App Bar) ---------- */
 body.studio-v2 .studio-header {
   max-width: none;
-  padding: 14px clamp(16px, 4vw, 40px);
-  background: color-mix(in srgb, var(--st-bg) 82%, transparent);
+  padding: 9px clamp(16px, 3vw, 32px);
+  min-height: 56px;
+  background: color-mix(in srgb, var(--st-bg) 86%, transparent);
   border-bottom: 1px solid var(--st-line);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -55,14 +56,14 @@ body.studio-v2 .studio-header {
   z-index: 30;
 }
 body.studio-v2 .studio-header .brand {
-  font: 800 16px/1.15 'Manrope', sans-serif;
+  font: 800 15.5px/1.1 'Manrope', sans-serif;
   letter-spacing: -0.025em;
 }
 body.studio-v2 .studio-header .brand img {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  box-shadow: 0 6px 16px rgba(14, 15, 20, 0.12);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(14, 15, 20, 0.12);
 }
 body.studio-v2 .studio-header nav a {
   padding: 7px 14px;
@@ -114,10 +115,10 @@ body.studio-v2 .studio-footer small {
   color: #64748B;
 }
 
-/* ---------- app.html — Colour-Blocked Workspace Hub ---------- */
+/* ---------- app.html — Compact Above-the-Fold Workspace Hub ---------- */
 body.studio-v2 .catalog-shell {
-  max-width: 1320px;
-  padding: 28px clamp(16px, 3.5vw, 36px) 64px;
+  max-width: 1360px;
+  padding: 18px clamp(16px, 3vw, 32px) 52px;
   margin: auto;
 }
 
@@ -125,29 +126,29 @@ body.studio-v2 .catalog-shell {
   position: relative;
   overflow: clip;
   isolation: isolate;
-  padding: clamp(32px, 5vw, 56px) clamp(24px, 4.5vw, 52px);
-  border-radius: 30px;
+  padding: 20px clamp(20px, 3vw, 34px);
+  border-radius: 22px;
   background: linear-gradient(135deg, #120E28 0%, #1F1747 58%, #0E2326 100%);
   color: #FFFFFF;
-  margin-bottom: 28px;
+  margin-bottom: 16px;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 28px;
+  gap: 20px;
   flex-wrap: wrap;
-  box-shadow: 0 28px 72px rgba(14, 15, 20, 0.16);
+  box-shadow: 0 18px 46px rgba(14, 15, 20, 0.14);
 }
 :root[data-theme="dark"] .catalog-hero {
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52);
 }
 .catalog-hero::before {
   content: '';
   position: absolute;
   top: -160px;
   right: -80px;
-  width: 560px;
-  height: 560px;
+  width: 460px;
+  height: 460px;
   background: radial-gradient(circle, rgba(255, 90, 54, 0.34) 0%, rgba(109, 74, 255, 0.24) 44%, transparent 72%);
   filter: blur(36px);
   pointer-events: none;
@@ -155,12 +156,13 @@ body.studio-v2 .catalog-shell {
 }
 .catalog-hero-ghost {
   position: absolute;
-  right: 20px;
-  top: -14px;
-  font: 800 clamp(96px, 16vw, 220px)/0.82 'Manrope', sans-serif;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 800 clamp(76px, 11vw, 150px)/0.82 'Manrope', sans-serif;
   letter-spacing: -0.06em;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.11);
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.1);
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
@@ -169,27 +171,14 @@ body.studio-v2 .catalog-shell {
 .catalog-hero-copy {
   position: relative;
   z-index: 2;
-  max-width: 680px;
-}
-.catalog-hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font: 800 11.5px/1 'DM Sans', sans-serif;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #FFD2C6;
+  max-width: 720px;
 }
 .catalog-hero h1 {
-  font: 800 clamp(38px, 5.4vw, 72px)/0.94 'Manrope', sans-serif;
-  letter-spacing: -0.055em;
-  margin: 16px 0 14px;
+  font: 800 clamp(28px, 3.4vw, 44px)/1.02 'Manrope', sans-serif;
+  letter-spacing: -0.05em;
+  margin: 0 0 6px;
   color: #FFFFFF;
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.22), 0 16px 38px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.22), 0 12px 28px rgba(0, 0, 0, 0.3);
 }
 .catalog-hero h1 em {
   font-style: normal;
@@ -200,33 +189,33 @@ body.studio-v2 .catalog-shell {
   text-shadow: none;
 }
 .catalog-hero-copy > p {
-  color: rgba(235, 236, 250, 0.84);
-  font-size: clamp(15px, 1.3vw, 17.5px);
-  line-height: 1.55;
+  color: rgba(235, 236, 250, 0.88);
+  font-size: 15px;
+  line-height: 1.4;
   margin: 0;
 }
 .catalog-hero-side {
   position: relative;
   z-index: 2;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 14px;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 .catalog-stat-pills {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
 }
 .catalog-stat-pills span {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 14px;
+  gap: 6px;
+  padding: 8px 13px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   font: 700 12.5px/1 'DM Sans', sans-serif;
   color: #F1F5F9;
   white-space: nowrap;
@@ -238,14 +227,15 @@ body.studio-v2 .catalog-shell {
 .catalog-android-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 11px 20px;
+  gap: 7px;
+  padding: 9px 16px;
   border-radius: 999px;
   font: 700 13px/1 'DM Sans', sans-serif;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
   text-decoration: none;
+  white-space: nowrap;
   transition: background 0.2s, transform 0.2s, border-color 0.2s;
 }
 .catalog-android-btn:hover {
@@ -259,10 +249,10 @@ body.studio-v2 .catalog-controls {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin: 0 0 38px;
-  padding: 14px 16px;
-  border-radius: 20px;
+  gap: 14px;
+  margin: 0 0 22px;
+  padding: 10px 14px;
+  border-radius: 18px;
   background: var(--st-surface);
   border: 1px solid var(--st-line);
   box-shadow: var(--st-shadow);
@@ -468,160 +458,428 @@ body.studio-v2 .recent-item {
   font-weight: 700;
 }
 
-/* ---------- Individual Tool Pages (/tools/) — Colour-Blocked Hero & Surfaces ---------- */
+/* ---------- Individual Tool Pages (/tools/) — Single-Screen Desktop Workbench & Bold Typography ---------- */
 body.studio-v2 .workspace-shell {
-  max-width: 1480px;
-  padding: 24px clamp(16px, 3vw, 36px) 64px;
+  max-width: 1520px;
+  padding: 12px clamp(14px, 2.5vw, 28px) 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 .tool-hero-band {
   position: relative;
   overflow: clip;
   isolation: isolate;
-  padding: 24px clamp(20px, 3.5vw, 36px) 28px;
-  border-radius: 28px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 11%, var(--st-surface)) 0%, var(--st-surface) 70%);
+  padding: 12px clamp(14px, 2vw, 22px);
+  border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 11%, var(--st-surface)) 0%, var(--st-surface) 72%);
   border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--st-line));
-  box-shadow: var(--st-shadow);
-  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(14, 15, 20, 0.05);
+  flex-shrink: 0;
 }
 :root[data-theme="dark"] .tool-hero-band {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, #101018) 0%, #12121A 72%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, #101018) 0%, #12121A 74%);
   border-color: color-mix(in srgb, var(--accent) 32%, rgba(255, 255, 255, 0.08));
 }
 .tool-hero-ghost {
   position: absolute;
-  right: 18px;
-  bottom: -18px;
-  font: 800 clamp(68px, 11vw, 150px)/0.82 'Manrope', sans-serif;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 800 clamp(46px, 6vw, 84px)/0.82 'Manrope', sans-serif;
   letter-spacing: -0.06em;
   text-transform: uppercase;
   color: transparent;
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--accent) 22%, transparent);
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--accent) 18%, transparent);
   pointer-events: none;
   user-select: none;
   z-index: 0;
 }
-.tool-hero-band .workspace-heading {
+.tool-bar-row {
   position: relative;
   z-index: 2;
-  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 body.studio-v2 .back-link {
-  padding: 8px 16px;
-  min-height: 38px;
+  padding: 8px 14px;
+  min-height: 36px;
   border-radius: 999px;
   background: var(--st-surface);
   border: 1px solid var(--st-line);
-  font: 700 13px/1 'DM Sans', sans-serif;
+  font: 800 13px/1 'DM Sans', sans-serif;
   color: var(--st-ink);
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: transform 0.18s, border-color 0.18s;
 }
 body.studio-v2 .back-link:hover {
   border-color: var(--accent);
-  transform: translateX(-3px);
-}
-.tool-hero-band .local-badge {
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--st-surface);
-  border: 1px solid var(--st-line);
-  font-size: 12px;
-  color: var(--st-ink);
-}
-body.studio-v2 .tool-heading {
-  position: relative;
-  z-index: 2;
-  margin-bottom: 0;
-  gap: 20px;
+  transform: translateX(-2px);
 }
 body.studio-v2 .heading-icon {
-  width: 68px;
-  height: 68px;
-  border-radius: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
   background: var(--accent);
   color: #FFFFFF;
   border: 0;
-  box-shadow: 0 14px 32px color-mix(in srgb, var(--accent) 36%, transparent);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 34%, transparent);
   flex-shrink: 0;
 }
 body.studio-v2 .heading-icon .material-symbols-rounded {
-  font-size: 34px;
+  font-size: 24px;
 }
-body.studio-v2 .tool-heading .eyebrow {
-  font: 800 11px/1 'DM Sans', sans-serif;
-  letter-spacing: 0.15em;
-  color: var(--accent);
+.tool-bar-title {
+  min-width: 0;
+  flex: 1 1 200px;
 }
-body.studio-v2 .tool-heading h1 {
-  font: 800 clamp(28px, 3.8vw, 48px)/1.02 'Manrope', sans-serif;
-  letter-spacing: -0.05em;
-  margin: 6px 0 6px;
+.tool-bar-title h1 {
+  font: 800 clamp(22px, 2.3vw, 30px)/1.05 'Manrope', sans-serif;
+  letter-spacing: -0.04em;
+  margin: 0;
+  color: var(--st-ink);
 }
-body.studio-v2 .tool-heading p:last-child {
-  font-size: 15px;
+.tool-bar-title p {
+  margin: 2px 0 0;
+  font: 600 13px/1.25 'DM Sans', sans-serif;
   color: var(--st-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
-/* Pill Workflow Rail */
-body.studio-v2 .flow-steps {
-  display: inline-flex;
-  gap: 8px;
-  margin: 0 0 22px;
-  padding: 6px;
+.tool-bar-cat {
+  color: var(--accent);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.tool-hero-band .local-badge {
+  padding: 7px 12px;
   border-radius: 999px;
   background: var(--st-surface);
   border: 1px solid var(--st-line);
-  box-shadow: 0 4px 16px rgba(14, 15, 20, 0.04);
-  flex-wrap: wrap;
+  font: 700 11.5px/1 'DM Sans', sans-serif;
+  color: var(--st-ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Compact inline Pill Workflow Rail */
+body.studio-v2 .flow-steps {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--st-surface);
+  border: 1px solid var(--st-line);
+  flex-shrink: 0;
 }
 body.studio-v2 .flow-steps span {
-  padding: 8px 16px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 0;
-  font: 700 12.5px/1 'DM Sans', sans-serif;
+  font: 700 12px/1 'DM Sans', sans-serif;
   color: var(--st-muted);
   transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
 }
 body.studio-v2 .flow-steps span.active {
   background: var(--accent);
   color: #FFFFFF;
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 28%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
-/* Elevated Work Surface & Inspector */
+/* Desktop Single-Screen App-Shell Layout (no page scrolling to find options or Run) */
+@media (min-width: 1024px) {
+  body.studio-v2 .tool-content-host {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: calc(100svh - 158px);
+    min-height: 490px;
+  }
+  body.studio-v2 .tool-content-host > .tool-workbench {
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+    gap: 16px;
+  }
+  body.studio-v2 .tool-content-host .work-surface,
+  body.studio-v2 .tool-content-host .inspector {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--st-ink) 18%, transparent) transparent;
+  }
+  body.studio-v2 .tool-content-host .work-surface::-webkit-scrollbar,
+  body.studio-v2 .tool-content-host .inspector::-webkit-scrollbar {
+    width: 7px;
+  }
+  body.studio-v2 .tool-content-host .work-surface::-webkit-scrollbar-thumb,
+  body.studio-v2 .tool-content-host .inspector::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--st-ink) 18%, transparent);
+    border-radius: 999px;
+  }
+  body.studio-v2 .tool-content-host .work-surface::-webkit-scrollbar-thumb:hover,
+  body.studio-v2 .tool-content-host .inspector::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  body.studio-v2 .tool-content-host .action-bar {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 12px 20px;
+    border-radius: 18px;
+    background: var(--st-surface);
+    border: 1px solid var(--st-line);
+    box-shadow: var(--st-shadow);
+  }
+  /* Compact horizontal upload card inside desktop inspectors so options stay visible above the fold */
+  body.studio-v2 .inspector .upload-zone:not(.compact) {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 2px 12px;
+    text-align: left;
+    align-items: center;
+    padding: 12px 14px;
+  }
+  body.studio-v2 .inspector .upload-zone:not(.compact) .empty-art {
+    grid-row: 1 / 5;
+    width: 60px;
+    margin: 0;
+  }
+  body.studio-v2 .inspector .upload-zone:not(.compact) h2 {
+    font-size: 15px;
+    margin: 0;
+  }
+  body.studio-v2 .inspector .upload-zone:not(.compact) p {
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+  body.studio-v2 .inspector .upload-zone:not(.compact) .file-label {
+    justify-self: start;
+    margin-top: 6px;
+    padding: 8px 14px;
+    min-height: 36px;
+    font-size: 13px;
+  }
+  body.studio-v2 .inspector .upload-zone:not(.compact) small {
+    font-size: 11px;
+  }
+  body.studio-v2 .inspector {
+    gap: 11px;
+  }
+  body.studio-v2 .inspector .field input,
+  body.studio-v2 .inspector .field select {
+    min-height: 40px;
+    padding: 8px 11px;
+  }
+  /* Full Chat with PDF fit inside 1280x800 without clipping composer or consent checkbox */
+  body.studio-v2 .conversation-layout {
+    height: 100%;
+    align-items: stretch;
+  }
+  body.studio-v2 .conversation-layout .chat-pane {
+    position: static;
+    height: 100%;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+  }
+  body.studio-v2 .conversation-layout .ai-chat-shell {
+    flex: 1 1 0;
+    min-height: 0;
+    gap: 8px;
+  }
+  body.studio-v2 .conversation-layout .conversation {
+    flex: 1 1 0;
+    min-height: 120px;
+    max-height: none;
+    padding: 12px;
+  }
+  body.studio-v2 .conversation-layout .chat-welcome {
+    padding: 18px 16px;
+  }
+  body.studio-v2 .conversation-layout .chat-welcome > span {
+    font-size: 32px;
+  }
+  body.studio-v2 .conversation-layout .ai-composer {
+    padding: 10px 14px 10px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  body.studio-v2 .conversation-layout .ai-composer textarea {
+    min-height: 48px;
+  }
+  body.studio-v2 .stage-scroll {
+    max-height: calc(100svh - 330px);
+  }
+  body.studio-v2 .writing-columns {
+    height: 100%;
+  }
+  body.studio-v2 .writing-columns > section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  body.studio-v2 .writing-source,
+  body.studio-v2 .draft-editor {
+    flex: 1 1 0;
+    min-height: 220px;
+  }
+  body.studio-v2 .writing-preview {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  body.studio-v2 .writing-preview .canvas-empty {
+    flex: 1 1 0;
+    min-height: 220px;
+  }
+  body.studio-v2 .ai-disclosure {
+    padding-top: 10px;
+  }
+  body.studio-v2 .ai-disclosure p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+/* Bigger, Bolder, Higher-Contrast Workspace Typography & Elevated Surfaces */
 body.studio-v2 .work-surface,
 body.studio-v2 .inspector {
-  border-radius: 22px;
+  border-radius: 20px;
   border: 1px solid var(--st-line);
   background: var(--st-surface);
   box-shadow: var(--st-shadow);
-  padding: 24px;
+  padding: 20px 22px;
+}
+body.studio-v2 .work-surface h2,
+body.studio-v2 .inspector h2,
+body.studio-v2 .surface-heading h2 {
+  font: 800 19.5px/1.2 'Manrope', sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--st-ink);
+}
+body.studio-v2 .field {
+  font-size: 13.5px;
+  font-weight: 700;
+  gap: 6px;
+}
+body.studio-v2 .field > span {
+  color: var(--st-ink);
+  opacity: 0.86;
+}
+body.studio-v2 .field input,
+body.studio-v2 .field select,
+body.studio-v2 .field textarea,
+body.studio-v2 .search-control input {
+  font-size: 14.5px;
+  font-weight: 500;
+  border-radius: 11px;
+  padding: 11px 13px;
+}
+body.studio-v2 .check {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--st-ink);
+}
+body.studio-v2 .help {
+  font-size: 13px;
+  line-height: 1.5;
+}
+body.studio-v2 .subtle-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--accent);
 }
 body.studio-v2 .upload-zone {
   border-radius: 18px;
   border: 2px dashed color-mix(in srgb, var(--accent) 38%, var(--st-line));
   background: color-mix(in srgb, var(--accent) 4%, var(--st-surface));
-  padding: 28px 18px;
+  padding: 20px 16px;
+}
+body.studio-v2 .upload-zone h2 {
+  font: 800 17px/1.25 'Manrope', sans-serif;
+}
+body.studio-v2 .upload-zone p {
+  font-size: 13px;
+  font-weight: 500;
 }
 body.studio-v2 .upload-zone.dragging {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--st-surface));
 }
+body.studio-v2 .upload-zone .empty-art {
+  width: 112px;
+}
+body.studio-v2 .action-bar p {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--st-ink);
+  opacity: 0.8;
+}
 body.studio-v2 .primary {
   border-radius: 12px;
-  padding: 12px 20px;
+  padding: 12px 22px;
+  font: 800 14.5px/1 'DM Sans', sans-serif;
   box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+body.studio-v2 .action-bar .primary {
+  min-height: 48px;
+  padding: 14px 28px;
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
 }
 body.studio-v2 .secondary {
   border-radius: 12px;
   padding: 11px 18px;
+  font-weight: 700;
+  font-size: 13.5px;
+}
+body.studio-v2 .size-comparison strong {
+  font: 800 clamp(28px, 3vw, 40px)/1.05 'Manrope', sans-serif;
+  letter-spacing: -0.04em;
+}
+body.studio-v2 .savings {
+  font-size: 18px;
+  font-weight: 800;
+}
+body.studio-v2 .metric {
+  font: 800 16px/1.25 'Manrope', sans-serif;
+  color: var(--st-ink);
+  border: 1px solid var(--st-line);
+}
+body.studio-v2 .operation-bar {
+  min-height: 28px;
+  padding: 0 6px;
+  font-size: 13.5px;
+  font-weight: 600;
 }
 body.studio-v2 .result-panel {
   border-radius: 22px;
-  border: 1.5px solid color-mix(in srgb, var(--success) 42%, var(--st-line));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--success) 7%, var(--st-surface)) 0%, var(--st-surface) 70%);
+  border: 1.5px solid color-mix(in srgb, var(--success) 48%, var(--st-line));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--success) 8%, var(--st-surface)) 0%, var(--st-surface) 70%);
   box-shadow: var(--st-shadow);
-  padding: 26px;
+  padding: 24px 26px;
+  margin-top: 4px;
+}
+body.studio-v2 .result-heading h2 {
+  font: 800 22px/1.15 'Manrope', sans-serif;
+}
+body.studio-v2 .result-heading p {
+  font-size: 14px;
 }
 body.studio-v2 .page-card,
 body.studio-v2 .merge-row,
@@ -631,6 +889,9 @@ body.studio-v2 .image-card {
 }
 body.studio-v2 .page-card:hover {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--st-line));
+}
+body.studio-v2 .image-contact > .canvas-empty {
+  grid-column: 1 / -1;
 }
 
 /* ---------- Responsive ---------- */
@@ -678,31 +939,48 @@ body.studio-v2 .page-card:hover {
   body.studio-v2 .workspace-shell {
     padding: 12px 12px 40px;
   }
-  .tool-hero-band {
-    padding: 14px 14px 16px;
-    border-radius: 18px;
-    margin-bottom: 12px;
+  body.studio-v2 .tool-hero-band {
+    padding: 12px 14px;
+    border-radius: 16px;
+    margin-bottom: 0;
   }
-  .tool-hero-band .workspace-heading {
-    margin-bottom: 12px;
+  body.studio-v2 .tool-bar-row {
+    gap: 10px;
+  }
+  body.studio-v2 .tool-bar-title {
+    flex: 1 1 calc(100% - 130px);
+  }
+  body.studio-v2 .tool-bar-title h1 {
+    font-size: 20px;
+  }
+  body.studio-v2 .tool-bar-title p {
+    white-space: normal;
+    font-size: 12px;
+  }
+  body.studio-v2 .tool-hero-band .local-badge {
+    font-size: 11px;
+    padding: 5px 10px;
   }
   body.studio-v2 .heading-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
   }
   body.studio-v2 .heading-icon .material-symbols-rounded {
-    font-size: 24px;
+    font-size: 22px;
   }
   body.studio-v2 .flow-steps {
     width: 100%;
-    border-radius: 14px;
+    justify-content: space-between;
+    border-radius: 12px;
     gap: 4px;
-    margin-bottom: 14px;
-    padding: 5px;
+    margin: 0;
+    padding: 4px;
   }
   body.studio-v2 .flow-steps span {
-    padding: 6px 10px;
+    flex: 1;
+    justify-content: center;
+    padding: 6px 8px;
     font-size: 11px;
   }
   body.studio-v2 .work-surface,

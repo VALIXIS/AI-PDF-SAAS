@@ -9,6 +9,31 @@ export function check(id, label, checked = false) { return `<label class="check"
 export function button(id, text, cls = 'secondary') { return `<button type="button" id="${id}" class="${cls}">${text}</button>`; }
 export const bytesLabel = size => size < 1024 * 1024 ? `${(size / 1024).toFixed(1)} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`;
 export function download(data, filename, type) { const url = URL.createObjectURL(new Blob([data], {type})); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000); }
+export async function saveAs(data, filename, type) {
+  if (typeof window.showSaveFilePicker !== 'function') { download(data, filename, type); return 'downloaded'; }
+  const dot = filename.lastIndexOf('.');
+  const ext = dot >= 0 ? filename.slice(dot) : '';
+  try {
+    const handle = await window.showSaveFilePicker({ suggestedName: filename, types: ext ? [{ description: ext.slice(1).toUpperCase() + ' file', accept: { [type || 'application/octet-stream']: [ext] } }] : undefined });
+    const writable = await handle.createWritable();
+    await writable.write(new Blob([data], { type }));
+    await writable.close();
+    return 'saved';
+  } catch (err) {
+    if (err?.name === 'AbortError') return 'cancelled';
+    download(data, filename, type);
+    return 'downloaded';
+  }
+}
+export function suggestedFilename(sourceName, defaultName) {
+  if (!sourceName || !defaultName) return defaultName;
+  const srcBase = sourceName.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '-').trim();
+  const dot = defaultName.lastIndexOf('.');
+  const ext = dot >= 0 ? defaultName.slice(dot) : '';
+  const suffix = dot >= 0 ? defaultName.slice(0, dot) : defaultName;
+  if (!srcBase || suffix.toLowerCase().startsWith(srcBase.toLowerCase()) || ['merged', 'images', 'signature', 'txt-document', 'markdown-document', 'html-document'].includes(suffix)) return defaultName;
+  return `${srcBase}-${suffix}${ext}`;
+}
 export function paperControls() { return select('paper', 'Paper size', [['a4','A4'],['letter','US Letter']]) + select('orientation', 'Orientation', [['portrait','Portrait'],['landscape','Landscape']]) + field('margin', 'Margins (pt)', 36, 'number', 'min="0" max="100"'); }
 export function getPaper(ws) { return {paper: ws.value('paper'), orientation: ws.value('orientation'), margin: ws.number('margin')}; }
 export const SWATCH_COLORS = [['#15233d','Navy'],['#000000','Black'],['#e03131','Red'],['#2563eb','Blue'],['#10b981','Green'],['#d97706','Amber'],['#7c3aed','Purple'],['#db2777','Pink'],['#475569','Slate'],['#ffffff','White']];

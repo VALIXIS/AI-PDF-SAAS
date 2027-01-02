@@ -42,17 +42,16 @@ function catalog() {
     <div class="catalog-hero">
       <div class="catalog-hero-ghost" aria-hidden="true">STUDIO</div>
       <div class="catalog-hero-copy">
-        <span class="catalog-hero-eyebrow">✦ VALIXIS DOCUMENT STUDIO · ₹0 FOREVER</span>
-        <h1>All 24 tools.<br><em>Zero limits.</em></h1>
-        <p>Pick any tool below. Edit, organize, convert, secure, or command PDFs with live AI — right inside your browser with zero uploads.</p>
+        <h1>All 24 tools. <em>Zero limits.</em></h1>
+        <p>Edit, organize, convert, secure, or command PDFs with live AI — free, local-first, zero uploads.</p>
       </div>
       <div class="catalog-hero-side">
         <div class="catalog-stat-pills">
-          <span><b>20</b> Local Engines</span>
-          <span><b>4</b> Optional AI</span>
-          <span><b>0%</b> Uploads</span>
+          <span><b>20</b> Local</span>
+          <span><b>4</b> AI</span>
+          <span><b>₹0</b> Forever</span>
         </div>
-        <a class="catalog-android-btn" href="https://play.google.com/store/apps/details?id=com.valixis.aipdf" target="_blank" rel="noopener">Get Android App ↗</a>
+        <a class="catalog-android-btn" href="https://play.google.com/store/apps/details?id=com.valixis.aipdf" target="_blank" rel="noopener">Android App ↗</a>
       </div>
     </div>
     <div class="catalog-controls">
