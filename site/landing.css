@@ -4,11 +4,11 @@
    ========================================================================== */
 
 body.landing-v2 {
-  --lp-bg: #F8F6F1;
+  --lp-bg: #F2EEE6;
   --lp-surface: #FFFFFF;
   --lp-ink: #0E0F14;
-  --lp-muted: #525866;
-  --lp-line: rgba(14, 15, 20, 0.11);
+  --lp-muted: #4D5361;
+  --lp-line: rgba(14, 15, 20, 0.13);
   --lp-coral: #FF5A36;
   --lp-coral-deep: #E54320;
   --lp-indigo: #120E28;
@@ -28,11 +28,11 @@ body.landing-v2 {
 }
 
 :root[data-theme="dark"] body.landing-v2 {
-  --lp-bg: #09090D;
-  --lp-surface: #13131B;
+  --lp-bg: #08080C;
+  --lp-surface: #13131C;
   --lp-ink: #F8FAFC;
   --lp-muted: #9AA3B5;
-  --lp-line: rgba(255, 255, 255, 0.1);
+  --lp-line: rgba(255, 255, 255, 0.11);
   --lp-coral: #FF6B4A;
   --lp-coral-deep: #FF522E;
   --lp-indigo-soft: #120E28;
@@ -296,8 +296,24 @@ body.landing-v2 .lp-btn-outline-light:hover {
   height: 460px;
 }
 .lp-hero-band .lp-grid-bg {
-  mask-image: radial-gradient(ellipse 88% 82% at 50% 48%, #000 18%, transparent 82%);
-  -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 48%, #000 18%, transparent 82%);
+  background-image:
+    linear-gradient(126deg, transparent 22%, rgba(255, 90, 54, 0.085) 22.3%, transparent 38%),
+    linear-gradient(126deg, transparent 62%, rgba(109, 74, 255, 0.085) 62.3%, transparent 78%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='420' viewBox='0 0 360 420' fill='none'%3E%3Cpath d='M52 28h196l60 60v290a18 18 0 0 1-18 18H52a18 18 0 0 1-18-18V46a18 18 0 0 1 18-18Z' stroke='%230E0F14' stroke-opacity='0.11' stroke-width='1.5'/%3E%3Cpath d='M248 28v44a16 16 0 0 0 16 16h44' stroke='%230E0F14' stroke-opacity='0.11' stroke-width='1.5'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 380px 440px, 180px 180px;
+  background-position: 0 0, 0 0, left -70px bottom -40px, 0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  mask-image: none;
+  -webkit-mask-image: none;
+  opacity: 1;
+}
+:root[data-theme="dark"] .lp-hero-band .lp-grid-bg {
+  background-image:
+    linear-gradient(126deg, transparent 22%, rgba(255, 107, 74, 0.11) 22.3%, transparent 38%),
+    linear-gradient(126deg, transparent 62%, rgba(109, 74, 255, 0.13) 62.3%, transparent 78%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='420' viewBox='0 0 360 420' fill='none'%3E%3Cpath d='M52 28h196l60 60v290a18 18 0 0 1-18 18H52a18 18 0 0 1-18-18V46a18 18 0 0 1 18-18Z' stroke='%23FFFFFF' stroke-opacity='0.085' stroke-width='1.5'/%3E%3Cpath d='M248 28v44a16 16 0 0 0 16 16h44' stroke='%23FFFFFF' stroke-opacity='0.085' stroke-width='1.5'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
 }
 .lp-poster-shell {
   position: relative;
@@ -787,12 +803,17 @@ body.landing-v2 .lp-btn-outline-light:hover {
 
 /* ---------- Band 3: Scroll-Exploded 3D Document Architecture ---------- */
 .lp-indigo-band {
-  background: var(--lp-indigo-soft);
+  background-color: var(--lp-indigo-soft);
+  background-image:
+    linear-gradient(122deg, transparent 34%, rgba(109, 74, 255, 0.08) 34.4%, transparent 56%),
+    linear-gradient(122deg, transparent 68%, rgba(255, 90, 54, 0.06) 68.4%, transparent 84%);
   color: #120E28;
   padding: 110px 0 120px;
 }
 :root[data-theme="dark"] .lp-indigo-band {
-  background: linear-gradient(180deg, #0D0A1F 0%, #151031 55%, #0B0B10 100%);
+  background:
+    linear-gradient(122deg, transparent 34%, rgba(167, 139, 250, 0.08) 34.4%, transparent 56%),
+    linear-gradient(180deg, #0D0A1F 0%, #151031 55%, #0B0B10 100%);
   color: #F8FAFC;
 }
 .lp-indigo-band .lp-ghost-word {
@@ -931,8 +952,19 @@ body.landing-v2 .lp-btn-outline-light:hover {
 
 /* ---------- Band 4: Asymmetric Colour-Blocked Bento Toolkit ---------- */
 .lp-bento-band {
-  background: var(--lp-bg);
+  background-color: var(--lp-bg);
+  background-image:
+    linear-gradient(132deg, rgba(255, 90, 54, 0.085) 0%, transparent 32%, rgba(109, 74, 255, 0.08) 66%, transparent 94%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none'%3E%3Cpath d='M54 34h128l44 44v196a16 16 0 0 1-16 16H54a16 16 0 0 1-16-16V50a16 16 0 0 1 16-16Z' stroke='%230E0F14' stroke-opacity='0.1' stroke-width='1.5'/%3E%3Cpath d='M182 34v32a12 12 0 0 0 12 12h32' stroke='%230E0F14' stroke-opacity='0.1' stroke-width='1.5'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 340px 340px, 180px 180px;
   padding: 112px 0;
+}
+:root[data-theme="dark"] .lp-bento-band {
+  background-image:
+    linear-gradient(132deg, rgba(255, 107, 74, 0.11) 0%, transparent 32%, rgba(109, 74, 255, 0.13) 66%, transparent 94%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none'%3E%3Cpath d='M54 34h128l44 44v196a16 16 0 0 1-16 16H54a16 16 0 0 1-16-16V50a16 16 0 0 1 16-16Z' stroke='%23FFFFFF' stroke-opacity='0.08' stroke-width='1.5'/%3E%3Cpath d='M182 34v32a12 12 0 0 0 12 12h32' stroke='%23FFFFFF' stroke-opacity='0.08' stroke-width='1.5'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E");
 }
 .lp-bento-head {
   display: flex;
@@ -959,11 +991,14 @@ body.landing-v2 .lp-btn-outline-light:hover {
   border: 1px solid var(--lp-line);
   color: var(--lp-ink);
   min-height: 250px;
-  box-shadow: 0 14px 36px rgba(14, 15, 20, 0.05);
+  box-shadow: 0 16px 38px rgba(14, 15, 20, 0.095), 0 4px 12px rgba(14, 15, 20, 0.055);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s, border-color 0.28s;
 }
 :root[data-theme="dark"] .lp-bento-card {
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+  box-shadow:
+    0 22px 52px rgba(0, 0, 0, 0.68),
+    0 6px 18px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .lp-bento-card::before {
   content: '';
@@ -1060,7 +1095,9 @@ body.landing-v2 .lp-btn-outline-light:hover {
 
 /* ---------- Band 5: Deep Emerald 3D Privacy Vault ---------- */
 .lp-emerald-band {
-  background: linear-gradient(135deg, #04211B 0%, #06382E 58%, #041F1A 100%);
+  background:
+    linear-gradient(124deg, transparent 28%, rgba(52, 211, 153, 0.075) 28.4%, transparent 52%),
+    linear-gradient(135deg, #04211B 0%, #06382E 58%, #041F1A 100%);
   color: #FFFFFF;
   padding: 112px 0;
 }
