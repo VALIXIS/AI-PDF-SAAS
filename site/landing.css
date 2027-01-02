@@ -498,8 +498,9 @@ body.landing-v2 .lp-btn-outline-light:hover {
 .doc3d-rig,
 .doc3d-static {
   position: relative;
-  width: clamp(276px, 22.8vw, 326px);
-  height: clamp(360px, 29.8vw, 424px);
+  width: clamp(296px, 24vw, 336px);
+  height: auto;
+  min-height: 414px;
   transform: none !important;
   animation: none !important;
   margin-top: 0 !important;
@@ -526,6 +527,8 @@ body.landing-v2 .lp-btn-outline-light:hover {
 
 /* Front upright PDF facing straight toward the viewer */
 .doc3d-front {
+  position: relative;
+  min-height: 414px;
   background: #FFFFFF;
   color: #111827;
   border: 1px solid rgba(17, 24, 39, 0.1);
