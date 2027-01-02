@@ -21,44 +21,33 @@
   <link rel="stylesheet" href="/landing.css">
 </head>
 <body class="landing-v2">
-  <header class="site-header">
-    <div class="scroll-progress" aria-hidden="true"></div>
-    <div class="header-inner">
-      <a class="brand" href="/"><img src="/icon.png" alt=""><span>AI PDF Toolkit<small>BY VALIXIS</small></span></a>
-      <nav aria-label="Primary">
-        <a href="#features">Features</a>
-        <a href="#how">How it works</a>
-        <a href="#suite">All 24 Tools</a>
-        <a href="#privacy">Privacy</a>
-      </nav>
-      <div class="header-actions">
-        <a class="button small" href="/app.html">Open workspace ↗</a>
-        <button class="theme-toggle" type="button" aria-label="Switch to dark mode">☾ Dark mode</button>
-      </div>
-    </div>
-  </header>
+  <div class="scroll-progress lp-top-progress" aria-hidden="true"></div>
 
   <main>
-    <!-- Band 1: Full-Screen Centered Hero — Giant Type Behind Static Front-Facing PDF -->
+    <!-- Band 1: Frameless Full-Screen Centered Hero — Monumental 3D Text Behind Static Front-Facing PDF -->
     <section class="lp-band lp-hero-band lp-hero-poster" id="features">
       <div class="lp-grid-bg" aria-hidden="true"></div>
       <div class="lp-light-cone" aria-hidden="true"></div>
       <div class="lp-rim-glow" aria-hidden="true"></div>
 
       <div class="lp-poster-shell">
-        <div class="lp-poster-top">
+        <div class="lp-poster-top lp-enter lp-enter-1">
+          <a class="lp-brand-mark" href="/" aria-label="AI PDF Toolkit home">
+            <img src="/icon.png" alt="">
+            <span>AI PDF Toolkit <small>by VALIXIS</small></span>
+          </a>
           <div class="lp-eyebrow lp-eyebrow-coral">✦ 24 CLIENT-SIDE TOOLS · 100% FREE</div>
         </div>
 
         <div class="lp-poster-stage">
-          <!-- Monumental display typography layered BEHIND the centered PDF -->
+          <!-- Monumental 3D extruded display typography layered BEHIND the centered PDF -->
           <h1 class="lp-poster-type">
-            <span class="lp-poster-line">PDF POWER</span>
-            <span class="lp-poster-line lp-accent-gradient">UNLOCKED.</span>
+            <span class="lp-poster-line lp-poster-top-line lp-enter lp-enter-2" data-text="PDF POWER">PDF POWER</span>
+            <span class="lp-poster-line lp-poster-bot-line lp-accent-gradient lp-enter lp-enter-3" data-text="UNLOCKED.">UNLOCKED.</span>
           </h1>
 
           <!-- Static, front-facing centered PDF stack (never moves with mouse) -->
-          <div class="doc3d-stage doc3d-centered" aria-hidden="true">
+          <div class="doc3d-stage doc3d-centered lp-enter-doc" aria-hidden="true">
             <div class="doc3d-floor-shadow"></div>
             <div class="doc3d-rig doc3d-static">
               <div class="doc3d-sheet doc3d-back-2"></div>
@@ -109,25 +98,11 @@
                   </svg>
                 </div>
               </div>
-
-              <!-- Static crisp corner callouts flanking the centered PDF -->
-              <div class="doc3d-float doc3d-float-1 mint">
-                <span class="material-symbols-rounded">&#xF013;</span>
-                <div><b>0% Uploaded</b><small>Bytes stay on device</small></div>
-              </div>
-              <div class="doc3d-float doc3d-float-2 violet">
-                <span class="material-symbols-rounded">&#xE65F;</span>
-                <div><b>12 AI Actions</b><small>Merge, rotate &amp; chat</small></div>
-              </div>
-              <div class="doc3d-float doc3d-float-3">
-                <span class="material-symbols-rounded">&#xE415;</span>
-                <div><b>Signed &amp; Locked</b><small>AES local encryption</small></div>
-              </div>
             </div>
           </div>
         </div>
 
-        <div class="lp-poster-bottom">
+        <div class="lp-poster-bottom lp-enter lp-enter-4">
           <p class="lp-lead">
             Merge, split, compress, sign, redact, compare, and chat with PDFs directly inside your browser — zero paywalls, zero sign-ups, zero server uploads.
           </p>
@@ -153,10 +128,10 @@
         </div>
       </div>
       <div class="lp-inner lp-stats-grid">
-        <div class="lp-stat lp-reveal"><b>24</b><span>Browser-local PDF &amp; AI tools</span></div>
-        <div class="lp-stat lp-reveal"><b>₹0</b><span>Cost — not even one rupee</span></div>
-        <div class="lp-stat lp-reveal"><b>12</b><span>Live AI actions right in chat</span></div>
-        <div class="lp-stat lp-reveal"><b>0%</b><span>PDF files uploaded to servers</span></div>
+        <div class="lp-stat lp-reveal"><b data-count="24">24</b><span>Browser-local PDF &amp; AI tools</span></div>
+        <div class="lp-stat lp-reveal"><b data-count="0" data-prefix="₹">₹0</b><span>Cost — not even one rupee</span></div>
+        <div class="lp-stat lp-reveal"><b data-count="12">12</b><span>Live AI actions right in chat</span></div>
+        <div class="lp-stat lp-reveal"><b data-count="0" data-suffix="%">0%</b><span>PDF files uploaded to servers</span></div>
       </div>
     </section>
 
@@ -278,7 +253,7 @@
           <div class="lp-eyebrow lp-eyebrow-mint">PRIVACY BY ARCHITECTURE</div>
           <h2 class="lp-display-lg">Yours.<br>Only yours.</h2>
           <p class="lp-sub">
-            All 20 core PDF tools execute bytes strictly inside your browser using WebAssembly and PDF.js. Optional AI sends extracted text only when you explicitly check consent — never raw PDF files, and zero API keys ever touch your browser.
+            All 20 core PDF tools execute bytes strictly inside your browser using WebAssembly and PDF.js, plus 4 optional AI tools that send extracted text only when you explicitly check consent — never raw PDF files, and zero API keys ever touch your browser.
           </p>
           <div class="lp-vault-pills">
             <span>0% file uploads</span>
@@ -328,6 +303,7 @@
         <a href="https://play.google.com/store/apps/details?id=com.valixis.aipdf" target="_blank" rel="noopener">Android App</a>
         <a href="/privacy.html">Privacy</a>
         <a href="https://valixis.tech" target="_blank" rel="noopener">VALIXIS</a>
+        <button class="theme-toggle lp-footer-theme" type="button" aria-label="Switch to dark mode">☾ Dark mode</button>
       </div>
       <small class="footer-copy">© 2026 VALIXIS · Built for private document workflows</small>
     </div>

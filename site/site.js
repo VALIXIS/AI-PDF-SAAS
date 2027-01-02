@@ -2,13 +2,40 @@ import './theme.js';
 
 const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Staggered reveal observer for all landing cards & sections
+// Sibling-scoped stagger so every band (like Coral Stats) animates cleanly in sequence
 const revealTargets = [...document.querySelectorAll('.lp-reveal,.feature,.step-grid article,.privacy,.suite-card,.numbers,.section-head,.section-head-row')];
-revealTargets.forEach((el, idx) => {
+const staggerCounts = new Map();
+revealTargets.forEach(el => {
   if (!el.style.getPropertyValue('--stagger')) {
-    el.style.setProperty('--stagger', `${(idx % 6) * 60}ms`);
+    const parent = el.parentElement || document.body;
+    const idx = staggerCounts.get(parent) || 0;
+    staggerCounts.set(parent, idx + 1);
+    el.style.setProperty('--stagger', `${Math.min(idx, 5) * 65}ms`);
   }
 });
+
+// Lightweight count-up animation for stat numbers (> 0)
+const countTargets = [...document.querySelectorAll('[data-count]')];
+const animateCount = el => {
+  if (el.dataset.counted) return;
+  el.dataset.counted = '1';
+  const target = Number(el.dataset.count || '0');
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  if (prefersReduced || target === 0) {
+    el.textContent = `${prefix}${target}${suffix}`;
+    return;
+  }
+  const start = performance.now();
+  const duration = 700;
+  const step = now => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = `${prefix}${Math.round(target * eased)}${suffix}`;
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
 
 const revealVisibleInView = () => {
   const vh = window.innerHeight || document.documentElement.clientHeight;
@@ -17,6 +44,7 @@ const revealVisibleInView = () => {
     const r = el.getBoundingClientRect();
     if (r.top < vh + 40 && r.bottom > -40) {
       el.classList.add('visible');
+      el.querySelectorAll('[data-count]').forEach(animateCount);
       observer.unobserve(el);
     }
   }
@@ -26,6 +54,7 @@ const observer = new IntersectionObserver(
   entries => entries.forEach(entry => {
     if (entry.isIntersecting) {
       entry.target.classList.add('visible');
+      entry.target.querySelectorAll('[data-count]').forEach(animateCount);
       observer.unobserve(entry.target);
     }
   }),
@@ -33,12 +62,16 @@ const observer = new IntersectionObserver(
 );
 revealTargets.forEach(el => observer.observe(el));
 revealVisibleInView();
+countTargets.forEach(el => {
+  if (prefersReduced) animateCount(el);
+});
 
 const header = document.querySelector('.site-header');
 const progressBar = document.querySelector('.scroll-progress');
 const body = document.body;
 
 if (!prefersReduced) {
+  const heroBand = document.querySelector('.lp-hero-band');
   const explodeBand = document.querySelector('.lp-indigo-band');
   const ghostWords = [...document.querySelectorAll('[data-ghost-speed]')];
   const bentoCards = [...document.querySelectorAll('.lp-bento-card,.suite-card,.feature')];
@@ -46,6 +79,8 @@ if (!prefersReduced) {
 
   let currentExplode = 0.25;
   let targetExplode = 0.25;
+  let currentDrift = 0;
+  let targetDrift = 0;
   let rafId = 0;
 
   const updateScrollTargets = () => {
@@ -56,6 +91,10 @@ if (!prefersReduced) {
     }
     if (header) {
       header.classList.toggle('scrolled', scrollY > 24);
+    }
+    if (heroBand) {
+      const heroH = Math.max(1, heroBand.offsetHeight);
+      targetDrift = Math.max(0, Math.min(1, scrollY / heroH));
     }
     if (explodeBand) {
       const r = explodeBand.getBoundingClientRect();
@@ -74,9 +113,15 @@ if (!prefersReduced) {
 
   const tick = () => {
     currentExplode += (targetExplode - currentExplode) * 0.1;
+    currentDrift += (targetDrift - currentDrift) * 0.14;
     body.style.setProperty('--lp-explode', currentExplode.toFixed(3));
+    body.style.setProperty('--hero-drift', currentDrift.toFixed(3));
 
-    if (Math.abs(targetExplode - currentExplode) > 0.004) {
+    const moving =
+      Math.abs(targetExplode - currentExplode) > 0.004 ||
+      Math.abs(targetDrift - currentDrift) > 0.003;
+
+    if (moving) {
       rafId = requestAnimationFrame(tick);
     } else {
       rafId = 0;
