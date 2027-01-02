@@ -1,5 +1,6 @@
 import './theme.js';
 import './studio/studio.css';
+import './studio/studio-v2.css';
 import { tools, byId } from './catalog.js';
 import { esc, symbol, storage, emptyArt } from './studio/ui.js';
 import { Workspace } from './studio/workspace.js';
@@ -28,14 +29,60 @@ async function route() {
   } else catalog();
   main.focus({ preventScroll: true }); window.scrollTo(0, 0);
 }
+const groupMeta = {
+  Convert: ['01', '#0EA5E9'],
+  Organize: ['02', '#6D4AFF'],
+  Edit: ['03', '#FF5A36'],
+  Security: ['04', '#10B981'],
+  AI: ['05', '#EC4899'],
+};
 function catalog() {
   document.title = 'Your document workspace — AI PDF Toolkit';
-  main.innerHTML = `<section class="catalog-shell"><div class="catalog-heading"><div><p class="eyebrow">MINIMAL DOCUMENT STUDIO</p><h1>SaaS PDF Workspace</h1><p>Pick any tool below. Every document is processed locally in your browser.</p></div><div class="catalog-meta"><span class="local-badge">${symbol('lock')} 24 tools · 100% local</span><a class="secondary compact-link" href="https://play.google.com/store/apps/details?id=com.valixis.aipdf" target="_blank" rel="noopener">Android App ↗</a></div></div><div class="catalog-controls"><label class="search-control"><input id="toolSearch" type="search" placeholder="Search 24 tools (e.g. merge, sign, compress)…" aria-label="Find a tool"></label><div id="filters" class="filter-row" aria-label="Tool categories"></div></div><div id="catalog"></div><section class="recent"><div class="recent-head"><div><h2>Recently finished</h2><p class="muted">Activity names only. Your documents aren’t stored on any server.</p></div><button id="clearHistory" class="quiet">Clear activity</button></div><div id="recentList"></div></section></section>`;
+  main.innerHTML = `<section class="catalog-shell">
+    <div class="catalog-hero">
+      <div class="catalog-hero-ghost" aria-hidden="true">STUDIO</div>
+      <div class="catalog-hero-copy">
+        <span class="catalog-hero-eyebrow">✦ VALIXIS DOCUMENT STUDIO · ₹0 FOREVER</span>
+        <h1>All 24 tools.<br><em>Zero limits.</em></h1>
+        <p>Pick any tool below. Edit, organize, convert, secure, or command PDFs with live AI — right inside your browser with zero uploads.</p>
+      </div>
+      <div class="catalog-hero-side">
+        <div class="catalog-stat-pills">
+          <span><b>20</b> Local Engines</span>
+          <span><b>4</b> Optional AI</span>
+          <span><b>0%</b> Uploads</span>
+        </div>
+        <a class="catalog-android-btn" href="https://play.google.com/store/apps/details?id=com.valixis.aipdf" target="_blank" rel="noopener">Get Android App ↗</a>
+      </div>
+    </div>
+    <div class="catalog-controls">
+      <label class="search-control"><input id="toolSearch" type="search" placeholder="Search 24 tools (e.g. merge, sign, chat)…" aria-label="Find a tool"></label>
+      <div id="filters" class="filter-row" aria-label="Tool categories"></div>
+    </div>
+    <div id="catalog"></div>
+    <section class="recent">
+      <div class="recent-head">
+        <div><h2>Recently finished</h2><p class="muted">Activity names only. Your documents aren’t stored on any server.</p></div>
+        <button id="clearHistory" class="quiet">Clear activity</button>
+      </div>
+      <div id="recentList"></div>
+    </section>
+  </section>`;
   let filter = 'All tools';
   const render = () => {
     const query = document.querySelector('#toolSearch').value.toLowerCase();
-    const filtered = tools.filter(t => (filter === 'All tools' || t[3] === filter) && `${t[1]} ${t[2]}`.toLowerCase().includes(query));
-    document.querySelector('#catalog').innerHTML = filtered.length ? [...new Set(filtered.map(t => t[3]))].map(group => `<section class="catalog-group"><h2>${esc(group)} <span>${filtered.filter(t => t[3] === group).length}</span></h2><div class="tool-grid">${filtered.filter(t => t[3] === group).map(t => `<a class="tool-tile" data-tool="${t[0]}" data-nav href="/tools/${t[0]}/" style="--accent:${t[5]}"><div class="tile-head"><span class="tile-icon">${symbol(t[4])}</span><span class="tile-badge">${t[3] === 'AI' ? 'OPTIONAL AI' : 'LOCAL'}</span></div><h3>${esc(t[1])}</h3><p>${esc(t[2])}</p><div class="tile-foot"><span>Open in studio</span><span class="tile-arrow" aria-hidden="true">→</span></div></a>`).join('')}</div></section>`).join('') : '<p class="empty-search">No tools match. Try “merge”, “sign”, or “text”.</p>';
+    const filtered = tools.filter(t => (filter === 'All tools' || t[3] === filter) && `${t[1]} ${t[2]} ${t[3]}`.toLowerCase().includes(query));
+    document.querySelector('#catalog').innerHTML = filtered.length ? [...new Set(filtered.map(t => t[3]))].map(group => {
+      const [idx, color] = groupMeta[group] || ['•', '#FF5A36'];
+      const items = filtered.filter(t => t[3] === group);
+      return `<section class="catalog-group" style="--group-accent:${color}">
+        <div class="catalog-group-head">
+          <span class="catalog-group-idx">${idx}</span>
+          <h2>${esc(group)} <span>${items.length}</span></h2>
+        </div>
+        <div class="tool-grid">${items.map(t => `<a class="tool-tile${t[3] === 'AI' ? ' is-ai' : ''}" data-tool="${t[0]}" data-nav href="/tools/${t[0]}/" style="--accent:${t[5]}"><div class="tile-head"><span class="tile-icon">${symbol(t[4])}</span><span class="tile-badge${t[3] === 'AI' ? ' ai' : ''}">${t[3] === 'AI' ? '✦ OPTIONAL AI' : 'LOCAL'}</span></div><h3>${esc(t[1])}</h3><p>${esc(t[2])}</p><div class="tile-foot"><span>Open in studio</span><span class="tile-arrow" aria-hidden="true">→</span></div></a>`).join('')}</div>
+      </section>`;
+    }).join('') : '<p class="empty-search">No tools match. Try “merge”, “sign”, or “chat”.</p>';
   };
   const filters = document.querySelector('#filters');
   filters.innerHTML = ['All tools', ...new Set(tools.map(t => t[3]))].map((name, i) => `<button class="chip ${i ? '' : 'selected'}" aria-pressed="${!i}">${name}</button>`).join('');
